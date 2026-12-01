@@ -83,7 +83,7 @@ export default function ProductPage() {
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-2 lg:gap-14 xl:gap-24">
           <Gallery product={p} colorId={colorId} />
           {/* Reset local size and colour selections when navigating between products. */}
-          <BuyPanel key={p.id} product={p} onColor={setColorId} />
+          <BuyPanel key={p.id} product={p} onColor={setColorId} initialColor={params.get("color") ?? undefined} />
         </div>
       </section>
       {/* The piece as people wear it, from Instagram */}

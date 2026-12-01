@@ -19,10 +19,11 @@ import SizePicker from "./SizePicker";
 
 // The first colour in stock is shown to start, but never a size: the shopper
 // always picks their own. Sizes show the stock of the colour picked.
-export default function BuyPanel({ product: p, onColor }) {
+export default function BuyPanel({ product: p, onColor, initialColor }) {
   const { data: facets } = useFacets();
   const idOf = (name) => facets?.colors.find((c) => c.name === name)?.id;
-  const [color, setColor] = useState(() => p.colors.find((c) => anyInStock(forColor(p, idOf(c)))) ?? p.colors[0]);
+  // A colour's own card in the shop opens the piece in that colour (?color=Teal), when it is in stock.
+  const [color, setColor] = useState(() => (p.colors.includes(initialColor) && anyInStock(forColor(p, idOf(initialColor))) ? initialColor : null) ?? p.colors.find((c) => anyInStock(forColor(p, idOf(c)))) ?? p.colors[0]);
   const shown = forColor(p, idOf(color));
   const [size, setSize] = useState(null);
   // Set when Add to bag is tapped without a size; cleared once one is picked.

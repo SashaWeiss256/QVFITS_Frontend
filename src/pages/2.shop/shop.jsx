@@ -6,6 +6,7 @@ import NotFound from "@/pages/not-found";
 import ProductGrid from "@/components/storefront/ProductGrid";
 import { SkeletonGrid } from "@/components/ui/Skeleton";
 import { useFacets, useLooks, useOffers, useProducts, useSettings } from "@/store/tanstackStore/queries/site";
+import { shopCards } from "@/utils/colorListing";
 import { kitItem } from "@/utils/kits";
 import AppliedFilters from "./sections/AppliedFilters";
 import Deals from "./sections/Deals";
@@ -51,7 +52,8 @@ export default function ShopPage() {
   if (filters.notFound) return <NotFound />;
 
   const { state } = filters;
-  const list = filterProducts(products, state, offers?.sale, filters.lookup, kits);
+  // A piece with colours set to "own card" (in the admin) shows as one card per such colour.
+  const list = shopCards(filterProducts(products, state, offers?.sale, filters.lookup, kits), state.colors);
   // Bounds come from everything for sale, so the price control doesn't shift with filters.
   const bounds = priceBounds([...products, ...kits], offers?.sale);
   // The plain /shop, nothing narrowed: the place for deals and kits.

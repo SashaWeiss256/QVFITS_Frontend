@@ -24,6 +24,7 @@ import {
 } from "@/store/tanstackStore/queries/admin";
 import DataTable from "@/AdminDashboard/components/DataTable";
 import PageHeader from "@/AdminDashboard/components/PageHeader";
+import Toggle from "@/AdminDashboard/components/Toggle";
 import Panel from "@/AdminDashboard/components/Panel";
 import SetupChecklist from "./SetupChecklist";
 
@@ -95,6 +96,24 @@ export default function ProductList() {
     },
     { key: "category", label: "Category", sort: (p) => p.category },
     { key: "status", label: "Status", render: (p) => <StatusChip status={p.status} /> },
+    {
+      key: "inShop",
+      label: "In shop",
+      // One tap to publish or take a piece off the shop (to a draft); archived pieces are restored from the row menu.
+      render: (p) => {
+        const hidden = Object.values(p.colorSettings ?? {}).filter((s) => s?.hidden).length;
+        return (
+          <span className="grid gap-1" onClick={(e) => e.stopPropagation()}>
+            {p.status === "archived" ? (
+              <span className="text-xs text-ink-4">Archived</span>
+            ) : (
+              <Toggle checked={p.status === "active"} disabled={!canEdit} onChange={(on) => products.update(p.id, { status: on ? "active" : "draft" })} label={<span className="sr-only">Show {p.name} in the shop</span>} />
+            )}
+            {hidden > 0 && <span className="text-xs text-ink-3">{hidden} colour{hidden === 1 ? "" : "s"} hidden</span>}
+          </span>
+        );
+      },
+    },
     {
       key: "labels",
       label: "Labels",

@@ -5,6 +5,7 @@ import type { Id, RequestOptions } from "../api/types";
 import { logActivity } from "../admin/activityApi";
 import type { NewRow } from "../store/patches";
 import type { Photo, Product, ProductFilters, ProductRecord, StockMovement, StockReason } from "../types";
+import { visibleProduct, visibleProducts } from "@/utils/colorListing";
 
 export { photosFor } from "./photos";
 
@@ -42,12 +43,13 @@ export function listKits({ signal }: RequestOptions = {}) {
   return http.get<KitView[]>(P.kits, { signal });
 }
 
-export function listProducts(filters: ProductFilters = {}, { signal }: RequestOptions = {}) {
-  return http.get<Product[]>(P.products, { params: { ...filters }, signal });
+// Colours the admin hid never reach a shopper (see utils/colorListing).
+export async function listProducts(filters: ProductFilters = {}, { signal }: RequestOptions = {}) {
+  return visibleProducts(await http.get<Product[]>(P.products, { params: { ...filters }, signal })) as Product[];
 }
 
-export function getProduct(slug: string, { signal }: RequestOptions = {}) {
-  return http.get<Product>(`${P.products}/${encodeURIComponent(slug)}`, { signal });
+export async function getProduct(slug: string, { signal }: RequestOptions = {}) {
+  return visibleProduct(await http.get<Product>(`${P.products}/${encodeURIComponent(slug)}`, { signal })) as Product;
 }
 
 /** Staff only: a piece by its address whatever its status, so a draft can be looked at on the real product page. */
@@ -58,7 +60,7 @@ export function getProductPreview(slug: string, { signal }: RequestOptions = {})
 /** Several live products by id, in the order asked; missing ids are skipped. */
 export function getProductsByIds(ids: Id[], { signal }: RequestOptions = {}) {
   if (!ids.length) return Promise.resolve([] as Product[]);
-  return http.get<Product[]>(P.productsByIds, { params: { ids: ids.join(",") }, signal });
+  return http.get<Product[]>(P.productsByIds, { params: { ids: ids.join(",") }, signal }).then((list) => visibleProducts(list) as Product[]);
 }
 
 /** Units left of one colour in one size. */

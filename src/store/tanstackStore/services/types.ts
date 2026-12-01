@@ -199,6 +199,12 @@ export interface ProductRecord {
   care?: string;
   variants: Variant[];
   photos: Photo[];
+  /**
+   * Per colour, by colour id: `ownCard` lists the colour as its own card in
+   * the shop (Teal Leggings beside Black Leggings); `hidden` keeps it off the
+   * shop while the rest of the piece stays live.
+   */
+  colorSettings?: Record<Id, { ownCard?: boolean; hidden?: boolean }>;
   /** Seen on Instagram: posts of the piece being worn, shown under it on its page. */
   instagram?: InstagramPost[];
   seo: { title: string; description: string };

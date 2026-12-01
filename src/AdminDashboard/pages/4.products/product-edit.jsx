@@ -20,6 +20,7 @@ import { useDraft } from "@/AdminDashboard/lib/useDraft";
 import { isInstagramUrl } from "@/utils/instagram";
 import VariantMatrix from "./sections/VariantMatrix";
 import InstagramPosts from "./sections/InstagramPosts";
+import ColorListing from "./sections/ColorListing";
 
 const BLANK = {
   name: "", slug: "", status: "draft", type: "piece", kitItems: [], isNew: true, pinnedBestseller: false,
@@ -209,6 +210,12 @@ function Editor({ existing, products }) {
             <Panel id="product-colours" title="Colours, sizes and stock" hint="A change here is logged as a count correction. Log restocks and showroom sales under Products, Stock.">
               <VariantMatrix product={p} colors={colors.items} sizes={sizes.items} onChange={patch} onCreateColor={can("categories", "edit") ? colors.create : undefined} onCreateSize={can("size-guide", "edit") ? sizes.create : undefined} />
               {errors.variants && <p role="alert" className="mt-2 text-xs font-semibold text-warn">{errors.variants}</p>}
+            </Panel>
+          )}
+
+          {!isKit && (
+            <Panel title="Colours in the shop" hint="Give a colour its own card in the shop grid, or hide a colour without taking the whole piece down.">
+              <ColorListing product={p} colors={colors.items} onChange={patch} />
             </Panel>
           )}
 
