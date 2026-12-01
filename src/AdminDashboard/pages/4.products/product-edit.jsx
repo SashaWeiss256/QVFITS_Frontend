@@ -17,7 +17,9 @@ import SaveBar from "@/AdminDashboard/components/SaveBar";
 import TagInput from "@/AdminDashboard/components/TagInput";
 import Toggle from "@/AdminDashboard/components/Toggle";
 import { useDraft } from "@/AdminDashboard/lib/useDraft";
+import { isInstagramUrl } from "@/utils/instagram";
 import VariantMatrix from "./sections/VariantMatrix";
+import InstagramPosts from "./sections/InstagramPosts";
 
 const BLANK = {
   name: "", slug: "", status: "draft", type: "piece", kitItems: [], isNew: true, pinnedBestseller: false,
@@ -39,6 +41,7 @@ function problems(p) {
   if (!p.name.trim()) out.name = "Give it a name";
   if (!(p.price > 0)) out.price = "Set a price";
   if (publishing && !p.photos.length) out.photos = "Add at least one photo before publishing";
+  if ((p.instagram ?? []).some((x) => !x.photo || !isInstagramUrl(x.postUrl))) out.instagram = "Each Instagram post needs a photo and the link to the post";
   if (p.type === "kit") {
     if (p.kitItems.length < 2) out.kitItems = "A kit needs at least two pieces";
     return out;
@@ -208,6 +211,11 @@ function Editor({ existing, products }) {
               {errors.variants && <p role="alert" className="mt-2 text-xs font-semibold text-warn">{errors.variants}</p>}
             </Panel>
           )}
+
+          <Panel title="Seen on Instagram" hint="Posts of this piece being worn, in a strip under it on its page. Upload the photo and paste the link to the post.">
+            <InstagramPosts posts={p.instagram ?? []} onChange={(instagram) => patch({ instagram })} />
+            {errors.instagram && <p role="alert" className="mt-2 text-xs font-semibold text-warn">{errors.instagram}</p>}
+          </Panel>
 
           {!isKit && (
             <Panel

@@ -18,6 +18,7 @@ import BuyPanel from "./sections/BuyPanel";
 import Gallery from "./sections/Gallery";
 import Related from "./sections/Related";
 import ProductReviews from "./sections/ProductReviews";
+import SeenOnInstagram from "./sections/SeenOnInstagram";
 import { t } from "@/i18n/translate";
 
 export default function ProductPage() {
@@ -85,6 +86,8 @@ export default function ProductPage() {
           <BuyPanel key={p.id} product={p} onColor={setColorId} />
         </div>
       </section>
+      {/* The piece as people wear it, from Instagram */}
+      <SeenOnInstagram product={p} />
       {/* What shoppers say, and a way to add a review (not on a staff preview of a draft) */}
       {!previewing && <ProductReviews product={p} />}
       {/* Outfits built around this piece, with the colours checked */}

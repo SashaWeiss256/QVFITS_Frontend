@@ -199,9 +199,20 @@ export interface ProductRecord {
   care?: string;
   variants: Variant[];
   photos: Photo[];
+  /** Seen on Instagram: posts of the piece being worn, shown under it on its page. */
+  instagram?: InstagramPost[];
   seo: { title: string; description: string };
   createdAt: string;
   updatedAt: string;
+}
+
+/** One Instagram post of a piece: an uploaded still and the link to the post (no Instagram API). */
+export interface InstagramPost {
+  id: Id;
+  photo: Photo | null;
+  postUrl: string;
+  /** Whose post it is, e.g. "@sasha.moves". */
+  handle?: string;
 }
 
 /**
