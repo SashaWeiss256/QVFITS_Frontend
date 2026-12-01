@@ -28,8 +28,9 @@ export const offersResource: DocumentResource<Offers, DocumentPatch<Offers>> = {
   alsoInvalidates: SITE,
 };
 
-// The site's own words, for Restore original in Page text.
+// The site's own words, for Restore original in Page text and the About page.
 export { originalPages };
+export { aboutOriginal } from "../../services/content/contentApi";
 
 // The words on every page (admin: Page text); saving sends only the pages changed.
 export const pagesResource: DocumentResource<PagesForEdit, Partial<PageCopy>> = {

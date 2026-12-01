@@ -20,6 +20,8 @@ export const useProductReviews = (productId?: string) => useQuery({ ...catalogQu
 export const useSizeChart = () => useQuery(catalogQueries.sizeChart());
 export const useSettings = () => useQuery(contentQueries.settings());
 export const useHomeContent = () => useQuery(contentQueries.home());
+/** The About page's original words (src/data/about.json), shown until the content loads and for Restore original. */
+export { aboutOriginal } from "../../services/content/contentApi";
 export const useOffers = () => useQuery(contentQueries.offers());
 export const useNavigation = () => useQuery(contentQueries.navigation());
 export const useFaq = () => useQuery(contentQueries.faq());

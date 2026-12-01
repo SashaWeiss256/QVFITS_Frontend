@@ -69,6 +69,7 @@ export {
   homeResource,
   pagesResource,
   originalPages,
+  aboutOriginal,
   useCampaigns,
   useEraseSubscriber,
   useOutbox,

@@ -7,9 +7,8 @@ import { useGSAP } from "@gsap/react";
 
 import Reveal from "@/components/motion/Reveal";
 import Photo from "@/components/storefront/Photo";
-import { useHomeContent } from "@/store/tanstackStore/queries/site";
+import { aboutOriginal, useHomeContent } from "@/store/tanstackStore/queries/site";
 import { cn } from "@/utils/cn";
-import { STORY } from "../story";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
@@ -35,24 +34,33 @@ function Pic({ id, photo, alt, className, eager = false, drift = false, sizes = 
   );
 }
 
-// The story as a mosaic: four short paragraphs and three photographs.
-const PICS = {
-  home: { id: "about-3", alt: "A QVFITs seamless set worn at home with a cream cardigan" },
-  court: { id: "about-2", alt: "A QVFITs tennis set on a Kampala court at sunset" },
-  pool: { id: "about-4", alt: "A QVFITs swimsuit by an infinity pool at sunrise" },
+// The shoot's photo behind each story picture slot, until one is uploaded.
+const SHOOT = { home: "about-3", court: "about-2", pool: "about-4" };
+
+// The original mosaic, tile by tile, as designed for the client's first seven tiles. Used while
+// those tiles are shown in their first order; any other order or set flows into the auto mosaic.
+const ORIGINAL = {
+  "story-1": { tone: "bg-sand-200/60", at: "lg:col-span-4 lg:col-start-1 lg:row-start-1" },
+  "pic-home": { at: "lg:col-span-4 lg:col-start-5 lg:row-span-2 lg:row-start-1" },
+  "story-2": { tone: "bg-cream", at: "lg:col-span-4 lg:col-start-9 lg:row-start-1" },
+  "pic-court": { at: "lg:col-span-4 lg:col-start-1 lg:row-start-2" },
+  "story-3": { tone: "bg-sand-200/60", at: "md:col-span-2 lg:col-span-4 lg:col-start-9 lg:row-start-2" },
+  "pic-pool": { wide: true, at: "md:col-span-2 lg:col-span-8 lg:col-start-1 lg:row-start-3" },
+  "story-4": { tone: "bg-cream", at: "md:col-span-2 lg:col-span-4 lg:col-start-9 lg:row-start-3" },
 };
-// Each tile's place on a laptop; on a phone they simply follow one another.
-const TILES = [
-  { text: STORY.paragraphs[1], tone: "bg-sand-200/60", at: "lg:col-span-4 lg:col-start-1 lg:row-start-1" },
-  { pic: "home", at: "lg:col-span-4 lg:col-start-5 lg:row-span-2 lg:row-start-1" },
-  { text: STORY.paragraphs[2], tone: "bg-cream", at: "lg:col-span-4 lg:col-start-9 lg:row-start-1" },
-  { pic: "court", at: "lg:col-span-4 lg:col-start-1 lg:row-start-2" },
-  { text: STORY.paragraphs[3], tone: "bg-sand-200/60", at: "md:col-span-2 lg:col-span-4 lg:col-start-9 lg:row-start-2" },
-  { pic: "pool", wide: true, at: "md:col-span-2 lg:col-span-8 lg:col-start-1 lg:row-start-3" },
-  { text: STORY.paragraphs[4], tone: "bg-cream", at: "md:col-span-2 lg:col-span-4 lg:col-start-9 lg:row-start-3" },
-];
-// The text tiles, in reading order, for their numbers.
-const TEXTS = TILES.filter((t) => t.text);
+const ORIGINAL_ORDER = Object.keys(ORIGINAL).join("|");
+
+// The four layouts the client can pick (About page, Story): the grid, and how each kind of tile sits in it.
+const LAYOUTS = {
+  // Words and pictures interlocked; pictures stand two rows tall, every third runs wide.
+  mosaic: { grid: "grid gap-8 md:grid-cols-2 md:gap-4 lg:grid-cols-12 lg:grid-flow-dense lg:gap-5", text: "lg:col-span-4", pic: (n) => (n % 3 === 2 ? "md:col-span-2 lg:col-span-8" : "lg:col-span-4 lg:row-span-2"), wide: (n) => n % 3 === 2 },
+  // Two columns, words and pictures side by side down the page.
+  alternating: { grid: "grid gap-8 md:grid-cols-2 md:gap-6 lg:gap-10", text: "md:self-center", pic: () => "", wide: () => false },
+  // One reading column, like a journal: pictures full width between the paragraphs.
+  column: { grid: "mx-auto grid max-w-3xl gap-10", text: "", pic: () => "", wide: () => true },
+  // Equal cards, three across.
+  grid: { grid: "grid gap-6 md:grid-cols-2 lg:grid-cols-3", text: "", pic: () => "", wide: () => false },
+};
 
 /**
  * The client's own words, told like a feature in a fashion journal. A short
@@ -61,11 +69,19 @@ const TEXTS = TILES.filter((t) => t.text);
  * vision is set in the brand's plum; the name is taken apart into Qui and Vogue.
  */
 export default function Story() {
-  const { vision, name } = STORY;
   const root = useRef(null);
-  // Pictures uploaded in the admin's About page; any slot without one keeps the shoot's photo.
+  // Words, layout and pictures from the admin's About page; the originals until they load or where none are saved.
   const { data: content } = useHomeContent();
+  const text = content?.aboutText ?? aboutOriginal;
   const uploaded = content?.aboutPhotos ?? {};
+  const { hero, vision, name, closing } = text;
+  // The tiles shown: live ones, a text tile with words, a picture tile with a picture to show.
+  const pictureOf = (t) => t.photo ?? (t.slot ? uploaded[t.slot] : null);
+  const tiles = (text.tiles ?? []).filter((t) => t.live !== false && (t.kind === "text" ? t.text?.trim() : pictureOf(t) || SHOOT[t.slot]));
+  const layout = LAYOUTS[text.layout] ?? LAYOUTS.mosaic;
+  // The original seven, in their first order, keep their hand-placed mosaic.
+  const original = text.layout === "mosaic" && tiles.map((t) => t.id).join("|") === ORIGINAL_ORDER;
+  const tileKey = `${text.layout}:${tiles.map((t) => t.id).join("|")}`;
 
   // The tiles rise in one after another as the mosaic comes into view, and each photograph
   // drifts a little inside its frame as you scroll. Nothing moves for anyone who asks for less motion.
@@ -86,7 +102,8 @@ export default function Story() {
       });
       return () => mm.revert();
     },
-    { scope: root },
+    // Again when the saved tiles or layout arrive, so new tiles animate too.
+    { scope: root, dependencies: [tileKey], revertOnUpdate: true },
   );
 
   return (
@@ -99,30 +116,53 @@ export default function Story() {
         <div className="wrap w-full pb-12 pt-40 lg:pb-16">
           <div className="max-w-2xl">
             <h1 className="font-display text-[clamp(1.9rem,3.6vw,3rem)] font-normal leading-[1.08] tracking-[-0.02em] text-cream">
-              Inspired by Movement. <span className="text-cream/70">Driven by Vision.</span>
+              {hero.title} {hero.titleMuted && <span className="text-cream/70">{hero.titleMuted}</span>}
             </h1>
-            <p className="mt-3 max-w-xl text-[1rem] leading-snug text-cream/85 sm:mt-4 sm:text-[1.1rem]">{STORY.paragraphs[0]}</p>
-            <a className="mt-6 inline-flex min-h-12 items-center rounded-full bg-cream px-6 text-[0.92rem] font-medium text-ink transition-colors duration-300 hover:bg-white sm:mt-8" href="#story">Read our story</a>
+            <p className="mt-3 max-w-xl text-[1rem] leading-snug text-cream/85 sm:mt-4 sm:text-[1.1rem]">{hero.lede}</p>
+            <a className="mt-6 inline-flex min-h-12 items-center rounded-full bg-cream px-6 text-[0.92rem] font-medium text-ink transition-colors duration-300 hover:bg-white sm:mt-8" href="#story">{hero.cta}</a>
           </div>
         </div>
       </section>
 
       {/* The story: a mosaic of words and photographs */}
       <section ref={root} id="story" className="wrap scroll-mt-24 pb-16 pt-12 sm:pt-16 lg:pb-28 lg:pt-24">
-        <div className="grid gap-8 md:grid-cols-2 md:gap-4 lg:grid-cols-12 lg:gap-5">
-          {TILES.map((t, i) =>
-            t.pic ? (
-              <div key={i} data-tile className={cn("min-w-0", t.at)}>
-                <Pic id={PICS[t.pic].id} photo={uploaded[t.pic]} alt={PICS[t.pic].alt} drift className={cn("w-full rounded-[1rem] md:rounded-[1.5rem]", t.wide ? "aspect-[4/3] md:aspect-[16/10] lg:h-full lg:min-h-[22rem] lg:aspect-auto" : "aspect-[4/3] md:aspect-[4/5] lg:aspect-auto lg:h-full lg:min-h-[28rem]")} />
-              </div>
-            ) : (
-              // On a phone the words read like a journal: numbered, on a hairline, no box; from a tablet up, the tinted tile.
-              <div key={i} data-tile className={cn("flex flex-col justify-between gap-6 border-t border-line-2 pt-5 md:rounded-[1.5rem] md:border-0 md:p-9 lg:p-10", t.tone, "max-md:bg-transparent", t.at)}>
-                <span className="font-serif text-[0.95rem] text-brand-500">{String(TEXTS.indexOf(t) + 1).padStart(2, "0")}</span>
-                <p className="text-[1rem] leading-[1.8] text-ink-2 lg:text-[1.04rem] lg:leading-[1.9]">{t.text}</p>
-              </div>
-            ),
-          )}
+        <div className={original ? "grid gap-8 md:grid-cols-2 md:gap-4 lg:grid-cols-12 lg:gap-5" : layout.grid}>
+          {(() => {
+            let pics = 0;
+            let words = 0;
+            return tiles.map((t) => {
+              const fixed = original ? ORIGINAL[t.id] : null;
+              if (t.kind === "picture") {
+                const n = pics++;
+                const wide = fixed ? fixed.wide : layout.wide(n);
+                const tall = !fixed && text.layout === "mosaic" && !wide;
+                return (
+                  <div key={t.id} data-tile className={cn("min-w-0", fixed ? fixed.at : layout.pic(n))}>
+                    <Pic
+                      id={SHOOT[t.slot] ?? "about-3"}
+                      photo={pictureOf(t)}
+                      alt={t.alt ?? ""}
+                      drift
+                      className={cn(
+                        "w-full rounded-[1rem] md:rounded-[1.5rem]",
+                        wide ? "aspect-[4/3] md:aspect-[16/10]" : "aspect-[4/3] md:aspect-[4/5]",
+                        (fixed || tall) && (wide ? "lg:h-full lg:min-h-[22rem] lg:aspect-auto" : "lg:aspect-auto lg:h-full lg:min-h-[28rem]"),
+                      )}
+                    />
+                  </div>
+                );
+              }
+              const n = words++;
+              const tone = fixed?.tone ?? (n % 2 ? "bg-cream" : "bg-sand-200/60");
+              return (
+                // On a phone the words read like a journal: numbered, on a hairline, no box; from a tablet up, the tinted tile.
+                <div key={t.id} data-tile className={cn("flex flex-col justify-between gap-6 border-t border-line-2 pt-5 md:rounded-[1.5rem] md:border-0 md:p-9 lg:p-10", tone, "max-md:bg-transparent", fixed ? fixed.at : layout.text)}>
+                  <span className="font-serif text-[0.95rem] text-brand-500">{String(n + 1).padStart(2, "0")}</span>
+                  <p className="whitespace-pre-line text-[1rem] leading-[1.8] text-ink-2 lg:text-[1.04rem] lg:leading-[1.9]">{t.text}</p>
+                </div>
+              );
+            });
+          })()}
         </div>
       </section>
 
@@ -141,28 +181,28 @@ export default function Story() {
           <h2 className="text-center font-serif text-[clamp(1.25rem,2vw,1.6rem)] font-normal text-ink-2">{name.title}</h2>
           <div className="mx-auto mt-10 grid max-w-md grid-cols-2 items-end gap-4 text-center sm:gap-8 lg:mt-12">
             <div className="lg:text-right">
-              <p className="font-serif text-[clamp(2.6rem,5vw,3.4rem)] leading-[1.1] text-ink">Qui</p>
-              <p className="mt-2 text-[0.9rem] text-ink-3 lg:pr-3">representing quality</p>
+              <p className="font-serif text-[clamp(2.6rem,5vw,3.4rem)] leading-[1.1] text-ink">{name.qui}</p>
+              <p className="mt-2 text-[0.9rem] text-ink-3 lg:pr-3">{name.quiNote}</p>
             </div>
             <div className="lg:text-left">
-              <p className="font-serif text-[clamp(2.6rem,5vw,3.4rem)] leading-[1.1] text-brand-500">Vogue</p>
-              <p className="mt-2 text-[0.9rem] text-ink-3 lg:pl-3">representing fashion</p>
+              <p className="font-serif text-[clamp(2.6rem,5vw,3.4rem)] leading-[1.1] text-brand-500">{name.vogue}</p>
+              <p className="mt-2 text-[0.9rem] text-ink-3 lg:pl-3">{name.vogueNote}</p>
             </div>
           </div>
           <p className="mt-8 text-center font-serif text-[clamp(1.05rem,1.6vw,1.3rem)] text-ink lg:mt-10">{name.line}</p>
         </Reveal>
         <Reveal className="mx-auto mt-14 grid max-w-5xl gap-x-14 gap-y-6 text-[1rem] leading-[1.9] text-ink-2 lg:mt-16 lg:text-[1.04rem] lg:grid-cols-2">
-          {name.paragraphs.map((p) => <p key={p}>{p}</p>)}
+          {name.paragraphs.filter((x) => x.trim()).map((p, i) => <p key={i}>{p}</p>)}
         </Reveal>
       </section>
 
       {/* Closing line and one way on */}
       <section className="bg-sand-200/60 py-16 text-center lg:py-32">
         <Reveal className="wrap">
-          <p className="mx-auto max-w-2xl font-serif text-[clamp(1.4rem,2.5vw,2.1rem)] leading-[1.3]">{STORY.closing}</p>
+          <p className="mx-auto max-w-2xl font-serif text-[clamp(1.4rem,2.5vw,2.1rem)] leading-[1.3]">{closing.text}</p>
           <div className="mt-10 flex flex-wrap items-center justify-center gap-x-8 gap-y-4">
-            <Link className="btn btn--primary btn--lg" to="/shop">Shop the collection</Link>
-            <Link className="link-arrow text-[0.92rem]" to="/contact">Contact us</Link>
+            <Link className="btn btn--primary btn--lg" to="/shop">{closing.cta}</Link>
+            <Link className="link-arrow text-[0.92rem]" to="/contact">{closing.link}</Link>
           </div>
         </Reveal>
       </section>

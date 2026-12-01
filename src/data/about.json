@@ -1,0 +1,80 @@
+{
+  "hero": {
+    "title": "Inspired by Movement.",
+    "titleMuted": "Driven by Vision.",
+    "lede": "Founded in 2023, QVFITs was born from a passion for fashion, fitness, and the lifestyle that surrounds them.",
+    "cta": "Read our story"
+  },
+  "layout": "mosaic",
+  "tiles": [
+    {
+      "id": "story-1",
+      "kind": "text",
+      "text": "Recognizing a gap in Uganda's activewear market, our founder envisioned something beyond conventional sportswear: a brand that would bring together quality, style, and versatility while encouraging women to embrace a more active lifestyle.",
+      "live": true
+    },
+    {
+      "id": "pic-home",
+      "kind": "picture",
+      "slot": "home",
+      "alt": "A QVFITs seamless set worn at home with a cream cardigan",
+      "live": true
+    },
+    {
+      "id": "story-2",
+      "kind": "text",
+      "text": "Inspired by a personal fitness journey and a love for fashion, QVFITs was established with the belief that activewear should extend beyond the gym. From Pilates and tennis to golf, swimming, and everyday living, we wanted to introduce a broader perspective on how women experience movement, sport, and lifestyle.",
+      "live": true
+    },
+    {
+      "id": "pic-court",
+      "kind": "picture",
+      "slot": "court",
+      "alt": "A QVFITs tennis set on a Kampala court at sunset",
+      "live": true
+    },
+    {
+      "id": "story-3",
+      "kind": "text",
+      "text": "What began as a vision to bring something different to the market has grown alongside an evolving appreciation for active living in Uganda. We are proud to be part of that journey, witnessing more women explore new activities and a growing community embrace the possibilities of an active lifestyle.",
+      "live": true
+    },
+    {
+      "id": "pic-pool",
+      "kind": "picture",
+      "slot": "pool",
+      "alt": "A QVFITs swimsuit by an infinity pool at sunrise",
+      "live": true
+    },
+    {
+      "id": "story-4",
+      "kind": "text",
+      "text": "Today, QVFITs continues to thoughtfully curate activewear, swimwear, and versatile lifestyle collections that bring together comfort, functionality, and contemporary style.",
+      "live": true
+    }
+  ],
+  "vision": {
+    "title": "Our vision",
+    "statement": "To inspire women to embrace active living beyond the gym: encouraging movement, exploration, wellness, and individuality while fostering a lifestyle where fashion, functionality, and personal expression naturally coexist.",
+    "text": "Our ambition extends beyond clothing. We aspire to contribute to a culture that celebrates active living as an everyday experience."
+  },
+  "name": {
+    "title": "The meaning behind our name",
+    "qui": "Qui",
+    "quiNote": "representing quality",
+    "vogue": "Vogue",
+    "vogueNote": "representing fashion",
+    "line": "Quivogue. Where Quality Meets Fashion.",
+    "paragraphs": [
+      "Our name, Quivogue, brings together two defining ideas: Qui, representing quality, and Vogue, representing fashion.",
+      "Together, they reflect the foundation of our identity: a belief that quality and fashion should naturally complement one another.",
+      "Expressed through QVFITs, this philosophy shapes our approach to thoughtfully curated collections that combine style, comfort, and versatility.",
+      "As our vision continues to evolve, these values remain at the heart of everything we do."
+    ]
+  },
+  "closing": {
+    "text": "QVFITs. Made for Your Every Move.",
+    "cta": "Shop the collection",
+    "link": "Contact us"
+  }
+}

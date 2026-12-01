@@ -7,16 +7,14 @@ import Panel from "@/AdminDashboard/components/Panel";
 // Each picture on the About page: where it sits, the shoot's photo it replaces, and how it is cut.
 const SLOTS = [
   { id: "hero", label: "Opening picture", hint: "Full width behind the headline; wide photos work best.", shoot: "about-1", shape: "landscape", maxWidth: 2000 },
-  { id: "home", label: "Story picture 1", hint: "Tall, beside the first paragraphs.", shoot: "about-3", shape: "portrait", maxWidth: 1200 },
-  { id: "court", label: "Story picture 2", hint: "Beside the third paragraph.", shoot: "about-2", shape: "portrait", maxWidth: 1200 },
-  { id: "pool", label: "Story picture 3", hint: "Wide, under the story.", shoot: "about-4", shape: "landscape", maxWidth: 1600 },
   { id: "showroom", label: "Showroom", hint: "Beside the showroom address and Book a fitting.", shoot: "about", shape: "portrait", maxWidth: 1600 },
 ];
 
 /**
- * The About page's five pictures. Each shows what the page shows now (an
- * upload, or the shoot's own photo) and can be replaced; "Use the original"
- * puts the shoot's photo back. Saved with the home page document.
+ * The About page's opening and showroom pictures. Each shows what the page
+ * shows now (an upload, or the shoot's own photo) and can be replaced; "Use
+ * the original" puts the shoot's photo back. The story's pictures are edited
+ * in their tiles (Story tab). Saved with the home page document.
  */
 export default function AboutPictures({ about = {}, onChange }) {
   const set = (id, photo) => onChange({ ...about, [id]: photo ?? null });

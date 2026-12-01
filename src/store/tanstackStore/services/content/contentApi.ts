@@ -10,6 +10,7 @@ import type { DocumentPatch } from "../store/patches";
 import { targetLabel, withHrefs, withoutHrefs } from "@/utils/shopTargets";
 import type { Linked, Photo } from "../types";
 import homeSeed from "@/data/home.json";
+import aboutSeed from "@/data/about.json";
 
 /**
  * Everything on the home page, top to bottom as the original Quivogue site
@@ -81,6 +82,48 @@ export const ABOUT_SLOTS = ["hero", "home", "court", "pool", "showroom"] as cons
 export type AboutSlot = (typeof ABOUT_SLOTS)[number];
 export type AboutPictures = Partial<Record<AboutSlot, Photo | null>>;
 
+/** How the story's tiles are laid out: the client picks one of these, then orders and hides tiles within it. */
+export type AboutLayout = "mosaic" | "alternating" | "column" | "grid";
+
+/** One tile of the About story: a paragraph, or a picture (a shoot slot, or one uploaded here). */
+export interface AboutTile {
+  id: string;
+  kind: "text" | "picture";
+  text?: string;
+  /** The shoot photo this tile starts from (home, court, pool); an upload replaces it. */
+  slot?: AboutSlot;
+  photo?: Photo | null;
+  alt?: string;
+  live: boolean;
+}
+
+/** Every word on the About page, and the story's layout. The original copy is src/data/about.json. */
+export interface AboutText {
+  hero: { title: string; titleMuted: string; lede: string; cta: string };
+  layout: AboutLayout;
+  tiles: AboutTile[];
+  vision: { title: string; statement: string; text: string };
+  name: { title: string; qui: string; quiNote: string; vogue: string; vogueNote: string; line: string; paragraphs: string[] };
+  closing: { text: string; cta: string; link: string };
+}
+
+const ABOUT_LAYOUTS: AboutLayout[] = ["mosaic", "alternating", "column", "grid"];
+export const aboutOriginal = aboutSeed as unknown as AboutText;
+
+/** The stored About words over the originals: each part is taken whole when stored, so nothing shows blank. */
+function aboutTextOf(stored?: Partial<AboutText>): AboutText {
+  const s = stored ?? {};
+  const o = aboutOriginal;
+  return {
+    hero: { ...o.hero, ...(s.hero ?? {}) },
+    layout: ABOUT_LAYOUTS.includes(s.layout as AboutLayout) ? (s.layout as AboutLayout) : o.layout,
+    tiles: Array.isArray(s.tiles) ? s.tiles : o.tiles,
+    vision: { ...o.vision, ...(s.vision ?? {}) },
+    name: { ...o.name, ...(s.name ?? {}), paragraphs: Array.isArray(s.name?.paragraphs) ? s.name.paragraphs : o.name.paragraphs },
+    closing: { ...o.closing, ...(s.closing ?? {}) },
+  };
+}
+
 export interface HomeContent {
   heroSlides: HeroSlide[];
   rails: { newReleases: Rail; bestSellers: Rail };
@@ -90,6 +133,8 @@ export interface HomeContent {
   newsletter: { kicker: string; title: string; text: string; cta: string; placeholder: string; perks: { icon: "sparkles" | "bell" | "gift"; title: string; text: string }[] };
   /** The About page's uploaded pictures (kept in the same document, so the API needs one more key, not a new endpoint). */
   about?: AboutPictures;
+  /** The About page's words and story layout (beside its pictures). */
+  aboutText?: Partial<AboutText>;
 }
 
 const seed = homeSeed as unknown as HomeContent;
@@ -110,6 +155,8 @@ export type HomeContentView = HomeContent & {
   aboutPhoto?: Photo;
   /** The About page's uploaded pictures; a missing slot keeps the shoot's photo. */
   aboutPhotos: AboutPictures;
+  /** Every word on the About page, the originals where nothing is stored. */
+  aboutText: AboutText;
 };
 
 // Only real uploads count; anything else (an old id, a bad value) keeps the shoot's photo.
@@ -140,6 +187,7 @@ function view(stored: HomeContent, lookup: LinkLookup): HomeContentView {
     campaign: { ...doc.campaign, photo: resolve(doc.campaign.image, "banner-campaign") },
     aboutPhoto: uploadedAbout(doc.about).showroom ?? localPhoto("about"),
     aboutPhotos: uploadedAbout(doc.about),
+    aboutText: aboutTextOf(doc.aboutText),
   };
 }
 
@@ -167,7 +215,7 @@ export async function getContent({ signal }: RequestOptions = {}) {
 /* Admin (realm: admin) */
 
 /** What the admin edits: the hero, Shop by movement and Seen on you (Home page), and the About page's pictures. */
-export type HomeEditable = Pick<HomeContent, "heroSlides" | "movements" | "feed"> & { about: AboutPictures };
+export type HomeEditable = Pick<HomeContent, "heroSlides" | "movements" | "feed"> & { about: AboutPictures; aboutText: AboutText };
 /** The same, with each picture (and reel clip) resolved so the editor can show it. Never saved. */
 export type HomeForEdit = HomeEditable & { onServer: boolean };
 
@@ -177,6 +225,7 @@ const forEdit = (doc: HomeContent, onServer: boolean): HomeForEdit => ({
   movements: { ...doc.movements, items: doc.movements.items.map((t) => ({ ...t, photo: resolve(t.image, `movement-${t.id}`) })) },
   feed: { ...doc.feed, items: doc.feed.items.map((it) => ({ ...it, photo: resolve(it.image, it.id), clip: reelVideo(it) })) },
   about: uploadedAbout(doc.about),
+  aboutText: aboutTextOf(doc.aboutText),
 });
 
 // Only what is stored goes back: the resolved photo and clip, and every href, are worked out again on each read.
@@ -188,6 +237,7 @@ function strip(patch: DocumentPatch<HomeForEdit>) {
   if (rest.movements) out.movements = { ...(rest.movements as HomeContent["movements"]), items: clean((rest.movements as HomeContent["movements"]).items) ?? [] };
   if (rest.feed) out.feed = { ...(rest.feed as HomeContent["feed"]), items: clean((rest.feed as HomeContent["feed"]).items) ?? [] };
   // Every slot is sent, null for "use the shoot's photo", so a removed upload is removed on the server too.
+  if (rest.aboutText) out.aboutText = rest.aboutText as AboutText;
   if (rest.about) out.about = Object.fromEntries(ABOUT_SLOTS.map((k) => [k, (rest.about as AboutPictures)[k] ?? null])) as AboutPictures;
   return withoutHrefs(out) as DocumentPatch<HomeEditable>;
 }
@@ -198,7 +248,7 @@ export async function getHomeForEdit({ signal }: RequestOptions = {}) {
   return forEdit(doc, onServer);
 }
 
-const PARTS: Record<keyof HomeEditable, string> = { heroSlides: "hero", movements: "Shop by movement", feed: "Seen on you", about: "About page pictures" };
+const PARTS: Record<keyof HomeEditable, string> = { heroSlides: "hero", movements: "Shop by movement", feed: "Seen on you", about: "About page pictures", aboutText: "About page text" };
 
 export async function updateHome(patch: DocumentPatch<HomeForEdit>) {
   const body = strip(patch);
