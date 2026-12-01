@@ -3,7 +3,7 @@ import { queryOptions } from "@tanstack/react-query";
 
 import { getContent } from "../../services/content/contentApi";
 import { listFaq } from "../../services/content/faqApi";
-import { getNavigation, getPages } from "../../services/content/pagesApi";
+import { getNavigation, getPages, originalPages } from "../../services/content/pagesApi";
 import { getSettings } from "../../services/content/settingsApi";
 import { getOffers } from "../../services/marketing/offersApi";
 import { listPaymentMethods } from "../../services/settings/paymentMethodsApi";
@@ -32,7 +32,8 @@ export const contentQueries = {
       queryFn: ({ signal }) => getOffers({ signal }),
     }),
   pages: () =>
-    queryOptions({ queryKey: [...contentQueries.all(), "pages"] as const, queryFn: () => getPages() }),
+    // The original words show at once while the edited ones load, so a page never flashes empty.
+    queryOptions({ queryKey: [...contentQueries.all(), "pages"] as const, queryFn: ({ signal }) => getPages({ signal }), placeholderData: originalPages() }),
   navigation: () =>
     queryOptions({ queryKey: [...contentQueries.all(), "navigation"] as const, queryFn: ({ signal }) => getNavigation({ signal }) }),
   faq: () =>

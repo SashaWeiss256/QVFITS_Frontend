@@ -12,9 +12,11 @@ import navigationSeed from "@/data/navigation.json";
 import pagesSeed from "@/data/pages.json";
 
 /**
- * The words on every page that is not a product, and the fixed menus. Both
- * are part of the site's code (src/data/pages.json, navigation.json), not
- * dashboard data. Text may carry {tokens} (freeShipping, address, year…) that
+ * The words on every page that is not a product, and the fixed menus. The
+ * words are edited in the admin (Marketing, Page text) and kept on the API
+ * (`site/pages`, `admin/content/pages`); src/data/pages.json is the original
+ * copy underneath, so a page never shows blanks and any line the API doesn't
+ * hold keeps its original words. The fixed menus stay in navigation.json. Text may carry {tokens} (freeShipping, address, year…) that
  * the page fills from live settings, so a fee change never leaves stale copy.
  *
  * Menus that follow the catalogue are never typed: the Shop menu and the top
@@ -102,7 +104,56 @@ function navigationView(lookup: LinkLookup, feature: MenuFeature): Navigation & 
   };
 }
 
-export const getPages = async () => pagesSeed;
+const seed = pagesSeed as PageCopy;
+
+/**
+ * Stored words laid over the originals: a group is merged key by key, text
+ * and lists are taken whole when they are the same kind as the original.
+ * Keys the original doesn't have are ignored, so the API can't add fields
+ * the pages don't read.
+ */
+function overlay<T>(base: T, stored: unknown): T {
+  if (stored === undefined || stored === null) return base;
+  if (Array.isArray(base)) return (Array.isArray(stored) ? stored : base) as T;
+  if (base && typeof base === "object") {
+    if (typeof stored !== "object" || Array.isArray(stored)) return base;
+    const out = { ...base } as Record<string, unknown>;
+    for (const k of Object.keys(base)) out[k] = overlay((base as Record<string, unknown>)[k], (stored as Record<string, unknown>)[k]);
+    return out as T;
+  }
+  return (typeof stored === typeof base ? stored : base) as T;
+}
+
+/** The stored words, or none: the pages keep the originals if the API doesn't serve them yet or fails. */
+async function readPages(path: string, opts: RequestOptions & { realm?: "admin" }) {
+  try {
+    const doc = await http.get<Partial<PageCopy>>(path, opts);
+    return { copy: overlay(seed, doc), onServer: true };
+  } catch (err) {
+    if ((err as { name?: string }).name === "AbortError") throw err;
+    return { copy: seed, onServer: false };
+  }
+}
+
+export const getPages = async ({ signal }: RequestOptions = {}) => (await readPages(routes.site.pages, { signal })).copy;
+
+/** The page words for the editor; `onServer: false` until the API keeps them, so saving stays off. */
+export type PagesForEdit = PageCopy & { onServer: boolean };
+export async function getPagesForEdit({ signal }: RequestOptions = {}): Promise<PagesForEdit> {
+  const { copy, onServer } = await readPages(routes.adminSite.pages, { realm: "admin", signal });
+  return { ...copy, onServer };
+}
+
+/** The original words, for "Restore original". */
+export const originalPages = (): PageCopy => seed;
+
+/** Saves one or more pages' words (only the pages sent change). */
+export async function updatePages(patch: Partial<PageCopy>) {
+  const { onServer: _onServer, ...body } = patch as Partial<PagesForEdit>;
+  const doc = await http.patch<Partial<PageCopy>>(routes.adminSite.pages, body, { realm: "admin" });
+  logActivity({ module: "offers", action: "update", summary: `Updated the page text (${Object.keys(body).join(", ")})` });
+  return { ...overlay(seed, doc), onServer: true } as PagesForEdit;
+}
 // The catalogue and the menu tile come from the API; the fixed links are part of the site's code.
 export async function getNavigation({ signal }: RequestOptions = {}) {
   const [lookup, feature] = await Promise.all([linkLookup({ signal }), http.get<MenuFeature>(routes.site.menuFeature, { signal })]);

@@ -32,6 +32,7 @@ export const Discounts = lazy(() => import("./pages/11.discounts/discounts"));
 export const Offers = lazy(() => import("./pages/12.offers/offers"));
 export const HomePage = lazy(() => import("./pages/13.home-page/home-page"));
 export const AboutPage = lazy(() => import("./pages/13.home-page/about-page"));
+export const PageText = lazy(() => import("./pages/13.home-page/page-text"));
 export const Newsletter = lazy(() => import("./pages/14.newsletter/newsletter"));
 export const Vee = lazy(() => import("./pages/15.vee/vee"));
 

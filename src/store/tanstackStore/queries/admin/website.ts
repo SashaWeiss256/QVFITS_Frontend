@@ -7,7 +7,7 @@ import { listOutbox, retryEmail } from "../../services/notifications/outboxApi";
 
 import { listVeeQuestions, veeQuestionsCrud } from "../../services/assistant/veeQuestionsApi";
 import { listMessages, messagesCrud } from "../../services/content/contactApi";
-import { getMenuFeatureForEdit, updateMenuFeature, type MenuFeature } from "../../services/content/pagesApi";
+import { getMenuFeatureForEdit, getPagesForEdit, originalPages, updateMenuFeature, updatePages, type MenuFeature, type PagesForEdit, type PageCopy } from "../../services/content/pagesApi";
 import { getHomeForEdit, updateHome, type HomeForEdit } from "../../services/content/contentApi";
 import { getSettings, updateSettings } from "../../services/content/settingsApi";
 import { getOffersForEdit, updateOffers, type Offers } from "../../services/marketing/offersApi";
@@ -25,6 +25,17 @@ export const offersResource: DocumentResource<Offers, DocumentPatch<Offers>> = {
   queries: documentQueries("offers", getOffersForEdit, "offers"),
   update: updateOffers,
   saved: "Offers saved",
+  alsoInvalidates: SITE,
+};
+
+// The site's own words, for Restore original in Page text.
+export { originalPages };
+
+// The words on every page (admin: Page text); saving sends only the pages changed.
+export const pagesResource: DocumentResource<PagesForEdit, Partial<PageCopy>> = {
+  queries: documentQueries("pages", getPagesForEdit, "the page text"),
+  update: updatePages,
+  saved: "Page text saved",
   alsoInvalidates: SITE,
 };
 

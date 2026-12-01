@@ -67,6 +67,8 @@ export {
   newsletterSettingsResource,
   menuFeatureResource,
   homeResource,
+  pagesResource,
+  originalPages,
   useCampaigns,
   useEraseSubscriber,
   useOutbox,

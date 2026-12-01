@@ -23,6 +23,8 @@ const MODULES = [
   ["home-page", "offers", P.HomePage],
   // The About page's pictures, kept in the same content document as the home page.
   ["about-page", "offers", P.AboutPage],
+  // The words on every other page (restored Pages module).
+  ["page-text", "offers", P.PageText],
   ["newsletter", "newsletter", P.Newsletter],
   ["vee", "vee", P.Vee],
   ["team", "team", P.Team],
@@ -38,7 +40,7 @@ const MOVED = [
   ["collections", "/admin/products?type=kit"],
   // The website content is part of the site's code now, not dashboard data.
   ["website", "/admin"],
-  ["pages", "/admin"],
+  ["pages", "/admin/page-text"],
   ["faq", "/admin"],
 ];
 
