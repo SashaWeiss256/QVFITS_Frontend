@@ -12,12 +12,17 @@ import { getPaymentStatus, goToPesapal, payMyOrder, retryPayment } from "../../s
 // For the UI: leaving for Pesapal after checkout, and which methods it takes.
 export { goToPesapal, ONLINE_METHODS } from "../../services/sales/paymentsApi";
 import { requestGuestReturn } from "../../services/sales/returnsApi";
+import { submitReview } from "../../services/catalog/reviewsApi";
 import type { CartLine, CheckoutInput, Id } from "../../services/types";
 import { adminRoot } from "../keys";
 
 // Each form shows its own result and error inline, so none raises the
 // app-wide notice.
 const inline = { handlesErrors: true } as const;
+
+// A review waits for approval, so nothing on the page changes; the admin's Reviews tab gets it.
+export const useSubmitReview = () =>
+  useMutation({ mutationFn: (input: Parameters<typeof submitReview>[0]) => submitReview(input), meta: { ...inline, invalidates: [[...adminRoot, "reviews"]] } });
 
 export const useSendMessage = () =>
   useMutation({ mutationFn: (message: ContactInput) => sendMessage(message), meta: { ...inline, invalidates: [[...adminRoot, "messages"]] } });

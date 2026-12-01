@@ -14,8 +14,21 @@ export function listReviews({ signal }: RequestOptions = {}) {
   return http.get<Review[]>(routes.catalog.reviews, { signal });
 }
 
-/** A shopper's review goes in as pending; the API limits how many one address can send. */
-export function submitReview(input: Pick<Review, "name" | "text" | "stars" | "productId">) {
+/**
+ * The approved reviews of one piece. `productId` asks the API to filter;
+ * one that doesn't yet returns them all, so they are filtered here too.
+ */
+export async function listProductReviews(productId: string, { signal }: RequestOptions = {}) {
+  const all = await http.get<Review[]>(routes.catalog.reviews, { params: { productId }, signal });
+  return all.filter((r) => r.productId === productId && (r.status ?? "approved") === "approved");
+}
+
+/**
+ * A shopper's review goes in as pending; the API limits how many one address
+ * can send. `website` is a field people never see: a bot that fills it in is
+ * dropped by the API (and here, before sending).
+ */
+export function submitReview(input: Pick<Review, "name" | "text" | "stars" | "productId"> & { website?: string }) {
   return http.post<Review>(routes.catalog.reviews, input);
 }
 

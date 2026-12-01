@@ -17,6 +17,7 @@ import Craft from "@/pages/1.home/sections/Craft";
 import BuyPanel from "./sections/BuyPanel";
 import Gallery from "./sections/Gallery";
 import Related from "./sections/Related";
+import ProductReviews from "./sections/ProductReviews";
 import { t } from "@/i18n/translate";
 
 export default function ProductPage() {
@@ -84,6 +85,8 @@ export default function ProductPage() {
           <BuyPanel key={p.id} product={p} onColor={setColorId} />
         </div>
       </section>
+      {/* What shoppers say, and a way to add a review (not on a staff preview of a draft) */}
+      {!previewing && <ProductReviews product={p} />}
       {/* Outfits built around this piece, with the colours checked */}
       {!previewing && <StyleWith product={p} />}
       <Related product={p} />

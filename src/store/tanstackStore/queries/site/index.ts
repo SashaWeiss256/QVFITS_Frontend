@@ -16,6 +16,7 @@ export const useFacets = () => useQuery(catalogQueries.facets());
 export const useRails = () => useQuery(catalogQueries.rails());
 export const useLooks = () => useQuery(catalogQueries.looks());
 export const useReviews = () => useQuery(catalogQueries.reviews());
+export const useProductReviews = (productId?: string) => useQuery({ ...catalogQueries.productReviews(productId ?? ""), enabled: Boolean(productId) });
 export const useSizeChart = () => useQuery(catalogQueries.sizeChart());
 export const useSettings = () => useQuery(contentQueries.settings());
 export const useHomeContent = () => useQuery(contentQueries.home());
@@ -29,5 +30,5 @@ export const usePaymentMethods = () => useQuery(contentQueries.paymentMethods())
 export const usePageCopy = <K extends keyof PageCopy>(page: K) => useQuery({ ...contentQueries.pages(), select: (doc: PageCopy) => doc[page] });
 
 export { catalogQueries, contentQueries };
-export { assistantGreeting, forgetAssistant, useStyleWith, useAskAssistant, usePlaceOrder, useQuote, demoEmailLink, useCancelGuestOrder, useConfirmSubscription, useGuestReturn, useNewsletterConsent, useSendMessage, useSubscribe, useUnsubscribe, useTrackOrder, usePaymentStatus, usePayAgain, goToPesapal, ONLINE_METHODS } from "./forms";
+export { assistantGreeting, forgetAssistant, useStyleWith, useAskAssistant, usePlaceOrder, useQuote, demoEmailLink, useCancelGuestOrder, useConfirmSubscription, useGuestReturn, useNewsletterConsent, useSendMessage, useSubmitReview, useSubscribe, useUnsubscribe, useTrackOrder, usePaymentStatus, usePayAgain, goToPesapal, ONLINE_METHODS } from "./forms";
 export type { CartLine, DeliveryRegion, Order, PaymentMethod, Product, ProductFilters } from "../../services/types";

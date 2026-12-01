@@ -4,7 +4,7 @@ import { queryOptions } from "@tanstack/react-query";
 import { getFacets } from "../../services/catalog/categoriesApi";
 import { getRails, listLooks } from "../../services/catalog/collectionsApi";
 import { getProduct, getProductsByIds, listProducts } from "../../services/catalog/productsApi";
-import { listReviews } from "../../services/catalog/reviewsApi";
+import { listProductReviews, listReviews } from "../../services/catalog/reviewsApi";
 import { getSizeChart } from "../../services/catalog/sizeChartApi";
 import type { ProductFilters } from "../../services/types";
 import { siteRoot } from "../keys";
@@ -52,6 +52,8 @@ export const catalogQueries = {
     queryOptions({ queryKey: [...catalogQueries.all(), "looks"] as const, queryFn: ({ signal }) => listLooks({ signal }) }),
   reviews: () =>
     queryOptions({ queryKey: [...catalogQueries.all(), "reviews"] as const, queryFn: ({ signal }) => listReviews({ signal }) }),
+  productReviews: (productId: string) =>
+    queryOptions({ queryKey: [...catalogQueries.all(), "reviews", productId] as const, queryFn: ({ signal }) => listProductReviews(productId, { signal }) }),
   // The size chart is static for a visit too.
   sizeChart: () =>
     queryOptions({
