@@ -33,8 +33,8 @@ export default function AdminLayout() {
   const { signOut, can } = useAdminAuth();
   // Counts beside Orders (unpaid + return requests), Products (reviews to approve) and Messages.
   const { data: overview } = useOverview(30, can("overview"), 60_000);
-  // New orders arrive live; the minute's poll above stays as the fallback if the socket drops.
-  useLiveAdmin(can("orders"));
+  // Orders, returns, messages and reviews arrive live; the minute's poll above stays as the fallback if the socket drops.
+  useLiveAdmin();
   const badges = overview
     ? { orders: overview.pending + overview.inbox.returns, products: overview.inbox.reviews, messages: overview.inbox.messages }
     : {};

@@ -15,6 +15,7 @@ import { useLocale } from "@/i18n/LocaleProvider";
 import PageLoader from "@/components/ui/PageLoader";
 import { useMagnetic } from "@/components/motion/useMagnetic";
 import { useContentGuard } from "@/utils/contentGuard";
+import { useLiveShop } from "@/store/tanstackStore/queries/site";
 import { t } from "@/i18n/translate";
 
 // The storefront chrome from Quivogue: sticky header, the side
@@ -24,6 +25,8 @@ export default function SiteLayout() {
   const { lang } = useLocale();
   useMagnetic();
   useContentGuard();
+  // Products, stock, prices and the shop's words refresh while the page is open.
+  useLiveShop();
   return (
     <>
       {/* The whole shop draws again when the language changes */}

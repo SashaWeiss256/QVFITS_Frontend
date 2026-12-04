@@ -105,21 +105,30 @@ export const useUpdateReturnStatus = () =>
   });
 
 /**
- * A new order is pushed by the API the moment it is placed: the orders and
- * the overview (its badge, the tab title and the "new order" notice) refresh
- * at once instead of at the next minute's poll.
+ * What the API pushes to staff, and what each refreshes, at once instead of
+ * at the next minute's poll. The overview carries the sidebar badges, the
+ * tab title and the "new order" notice, so it refreshes with each. A list the
+ * person can't open isn't loaded, so refreshing it costs nothing.
+ *  - order:new / order:updated: a new order, or one that moved (status,
+ *    payment, cancel, expiry, refund, a note), from anyone, staff or shopper.
+ *  - return:new / return:updated: a return opened or moved on.
+ *  - message:new: the contact form. review:new: a review waiting for approval.
  */
+const LIVE_ADMIN: Record<string, readonly (readonly unknown[])[]> = {
+  "order:new": orderWrite,
+  "order:updated": orderWrite,
+  "return:new": [returnQueries.all(), [...adminRoot, "overview"]],
+  "return:updated": [returnQueries.all(), ...orderWrite],
+  "message:new": [[...adminRoot, "messages"], [...adminRoot, "overview"]],
+  "review:new": [[...adminRoot, "reviews"], [...adminRoot, "overview"]],
+};
+
 export function useLiveAdmin(enabled = true) {
   const queryClient = useQueryClient();
   useEffect(() => {
     if (!enabled) return;
-    return listenLive("admin", {
-      "order:new": () => {
-        queryClient.invalidateQueries({ queryKey: orderQueries.all() });
-        queryClient.invalidateQueries({ queryKey: [...adminRoot, "overview"] });
-        queryClient.invalidateQueries({ queryKey: [...adminRoot, "products"] });
-      },
-    });
+    const refresh = (keys: readonly (readonly unknown[])[]) => () => keys.forEach((queryKey) => queryClient.invalidateQueries({ queryKey }));
+    return listenLive("admin", Object.fromEntries(Object.entries(LIVE_ADMIN).map(([event, keys]) => [event, refresh(keys)])));
   }, [enabled, queryClient]);
 }
 
