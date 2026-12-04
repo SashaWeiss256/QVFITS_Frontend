@@ -68,8 +68,8 @@ export function setRefresher(realm: Realm, refresh: Refresher) {
   refreshers[realm] = refresh;
 }
 
-// Requests that fail together share one renewal, so the refresh token is spent once.
-function renew(realm: Realm) {
+// Requests that fail together share one renewal, so the refresh token is spent once. The live socket renews through it too.
+export function renew(realm: Realm) {
   const refresh = refreshers[realm];
   if (!refresh) return Promise.resolve(false);
   renewing[realm] ??= refresh()

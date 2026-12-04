@@ -70,12 +70,13 @@ export const useSetNewsletter = (id: Id) =>
     meta: { invalidates: [[...customerRoot(id), "newsletter"], [...adminRoot, "subscribers"], [...adminRoot, "outbox"]], handlesErrors: true },
   });
 
-/** The shopper's orders refresh the moment the shop moves one (paid, packed, on its way). */
+/** The shopper's orders and returns refresh the moment the shop moves one (paid, packed, on its way; a return approved or refunded). */
 export function useLiveAccount(id?: Id) {
   const queryClient = useQueryClient();
   useEffect(() => {
     if (!id) return;
-    return listenLive("customer", { "order:updated": () => queryClient.invalidateQueries({ queryKey: [...customerRoot(id), "orders"] }) });
+    const refresh = (part: string) => () => queryClient.invalidateQueries({ queryKey: [...customerRoot(id), part] });
+    return listenLive("customer", { "order:updated": refresh("orders"), "return:updated": refresh("returns") });
   }, [id, queryClient]);
 }
 
