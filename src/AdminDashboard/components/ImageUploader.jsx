@@ -84,14 +84,15 @@ export default function ImageUploader({ value = [], onChange, single = false, co
               </div>
               {/* A band in the colour's own shade under the photo ties the two together. */}
               <figcaption className="grid flex-1 content-start gap-1.5 p-1.5" style={colour ? { borderTop: `4px solid ${colour.hex}` } : undefined}>
-                <div className="flex items-center gap-1">
+                {/* Three 44px buttons are wider than a phone's two-across card: 36px there. */}
+                <div className="flex min-w-0 flex-wrap items-center gap-1">
                   {!single && (
                     <>
-                      <button type="button" className="icon-btn" aria-label="Move earlier" disabled={i === 0} onClick={() => move(i, -1)}><ArrowLeft className="h-4 w-4" /></button>
-                      <button type="button" className="icon-btn" aria-label="Move later" disabled={i === value.length - 1} onClick={() => move(i, 1)}><ArrowRight className="h-4 w-4" /></button>
+                      <button type="button" className="icon-btn max-sm:h-9 max-sm:w-9" aria-label="Move earlier" disabled={i === 0} onClick={() => move(i, -1)}><ArrowLeft className="h-4 w-4" /></button>
+                      <button type="button" className="icon-btn max-sm:h-9 max-sm:w-9" aria-label="Move later" disabled={i === value.length - 1} onClick={() => move(i, 1)}><ArrowRight className="h-4 w-4" /></button>
                     </>
                   )}
-                  <button type="button" className="icon-btn ml-auto text-warn" aria-label="Remove photo" onClick={() => onChange(value.filter((p) => p.id !== photo.id))}>
+                  <button type="button" className="icon-btn ml-auto text-warn max-sm:h-9 max-sm:w-9" aria-label="Remove photo" onClick={() => onChange(value.filter((p) => p.id !== photo.id))}>
                     <Trash2 className="h-4 w-4" />
                   </button>
                 </div>

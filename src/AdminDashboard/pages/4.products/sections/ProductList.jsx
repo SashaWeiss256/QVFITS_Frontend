@@ -179,9 +179,9 @@ export default function ProductList() {
         lede={`${products.items.filter((p) => p.type !== "kit").length} pieces and ${products.items.filter((p) => p.type === "kit").length} kits. Drafts and archived ones never show in the shop.`}
         action={
           canEdit && (ready ? (
-            <Link className="btn btn--primary" to="/admin/products/new"><Plus className="h-4 w-4" aria-hidden="true" /> Add product</Link>
+            <Link className="btn btn--primary" to="/admin/products/new"><Plus className="h-4 w-4" aria-hidden="true" /> <span className="btn-label">Add product</span></Link>
           ) : (
-            <button type="button" className="btn btn--primary" disabled title="Set up categories, colours and sizes first"><Plus className="h-4 w-4" aria-hidden="true" /> Add product</button>
+            <button type="button" className="btn btn--primary" disabled title="Set up categories, colours and sizes first"><Plus className="h-4 w-4" aria-hidden="true" /> <span className="btn-label">Add product</span></button>
           ))
         }
       />

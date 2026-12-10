@@ -100,7 +100,7 @@ export default function ShopBy() {
       {/* Page Header */}
       <PageHeader
         lede="Each group is a way into the shop: a column in the Shop menu, a filter and its own addresses, made from the names. Products pick their category and tags on the product form."
-        action={canEdit && <Button onClick={() => setGroupDialog({ name: "", kind: "tags", inMenu: true, inFilters: true, active: true })}><Plus className="h-4 w-4" aria-hidden="true" /> Add group</Button>}
+        action={canEdit && <Button onClick={() => setGroupDialog({ name: "", kind: "tags", inMenu: true, inFilters: true, active: true })}><Plus className="h-4 w-4" aria-hidden="true" /> <span className="btn-label">Add group</span></Button>}
       />
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6">

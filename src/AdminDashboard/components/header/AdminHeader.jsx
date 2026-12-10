@@ -55,7 +55,8 @@ export default function AdminHeader({ title, trail = [], onOpenMenu, actionsRef 
         </a>
         {/* A page's main action lands here (PageHeader). */}
         {/* Buttons here match View shop's height, whatever size the page asked for. */}
-        <div ref={actionsRef} className="flex items-center gap-2 empty:hidden [&_.btn]:min-h-10 [&_.btn]:px-4 [&_.btn]:py-0 [&_.btn]:text-[.85rem]" />
+        {/* On phones a button with a .btn-label shows its icon only, so the title keeps its room; the words stay for screen readers. */}
+        <div ref={actionsRef} className="flex items-center gap-2 empty:hidden [&_.btn]:min-h-10 [&_.btn]:px-4 [&_.btn]:py-0 [&_.btn]:text-[.85rem] max-sm:[&_.btn:has(.btn-label)]:px-3 max-sm:[&_.btn-label]:sr-only" />
       </div>
     </header>
   );

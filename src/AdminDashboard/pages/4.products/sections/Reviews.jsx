@@ -47,7 +47,7 @@ export default function AdminReviews() {
       {/* Page Header: how many are waiting */}
       <PageHeader
         lede={`${reviews.items.filter((r) => r.status === "pending").length} waiting for approval.`}
-        action={canEdit && <Button onClick={() => setAdding(BLANK)}><Plus className="h-4 w-4" aria-hidden="true" /> Add review</Button>}
+        action={canEdit && <Button onClick={() => setAdding(BLANK)}><Plus className="h-4 w-4" aria-hidden="true" /> <span className="btn-label">Add review</span></Button>}
       />
       {/* Reviews Table: approve or hide in a row, or tick several */}
       <Panel>

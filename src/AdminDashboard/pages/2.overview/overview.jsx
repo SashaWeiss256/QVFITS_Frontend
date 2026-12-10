@@ -39,7 +39,7 @@ export default function AdminOverview() {
                 aria-pressed={days === d}
                 onClick={() => setDays(d)}
                 className={cn(
-                  "min-h-9 rounded-r-pill px-3 text-[.8rem] font-semibold tabular-nums outline-none transition-[background-color,color] duration-200 ease-q focus-visible:ring-2 focus-visible:ring-brand-300 sm:px-3.5",
+                  "min-h-9 rounded-r-pill px-2.5 text-[.8rem] font-semibold tabular-nums outline-none transition-[background-color,color] duration-200 ease-q focus-visible:ring-2 focus-visible:ring-brand-300 sm:px-3.5",
                   days === d ? "bg-brand-grad text-white" : "text-ink-3 hover:text-ink",
                 )}
               >

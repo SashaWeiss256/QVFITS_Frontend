@@ -585,6 +585,14 @@
   img, video { -webkit-user-drag: none; -webkit-touch-callout: none; user-select: none; }
   html[data-covered] main img, html[data-covered] main video { filter: blur(26px); }
 }
+/* iPhone zooms the page when a field under 16px is tapped. On phones every dashboard field
+   (admin and account, drawers and modals included: they portal to <body>, so the class sits on
+   <html>) is 16px. Unlayered, so it wins over text-sm / text-xs on table cells and small selects. */
+@media (max-width: 639.98px) {
+  html.ui-round :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]), select, textarea) {
+    font-size: 16px;
+  }
+}
 @media print {
   body { display: none !important; }
 }

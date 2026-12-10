@@ -151,7 +151,7 @@ export default function Stock() {
       {/* Page Header: a count of SKUs, those running low and those sold out */}
       <PageHeader
         lede={`${rows.length} SKUs · ${lowCount} running low (${low} or fewer) · ${outCount} sold out.`}
-        action={<Button variant="ghost" onClick={() => setLogOpen(true)}><History className="h-4 w-4" aria-hidden="true" /> Stock log{movements.length > 0 && <span className="text-ink-4">{movements.length}</span>}</Button>}
+        action={<Button variant="ghost" onClick={() => setLogOpen(true)}><History className="h-4 w-4" aria-hidden="true" /> <span className="btn-label">Stock log</span>{movements.length > 0 && <span className="text-ink-4">{movements.length}</span>}</Button>}
       />
         {/* Stock Table: edit a count in the row, then press Enter or tab away to save it */}
         <Panel>

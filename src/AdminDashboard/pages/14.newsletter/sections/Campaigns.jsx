@@ -36,7 +36,7 @@ export default function Campaigns() {
     <>
       <PageHeader
         lede="Write an email, preview it, then send it now or schedule it. Only confirmed subscribers receive it, each with their own unsubscribe link."
-        action={can("newsletter", "edit") && <Button onClick={() => setEditing(BLANK)}><Plus className="h-4 w-4" aria-hidden="true" /> New campaign</Button>}
+        action={can("newsletter", "edit") && <Button onClick={() => setEditing(BLANK)}><Plus className="h-4 w-4" aria-hidden="true" /> <span className="btn-label">New campaign</span></Button>}
       />
       <StatRow label="Campaigns">
         <StatCard label="Audience" icon={Users} value={confirmed} note="Confirmed subscribers" />

@@ -148,7 +148,7 @@ export default function AdminDiscounts() {
       {/* Page Header */}
       <PageHeader
         lede="Codes shoppers type at checkout: create, switch off, extend. Uses are counted from orders, and a cancelled or refunded order gives its use back."
-        action={canEdit && <Button onClick={() => setEditing({ ...BLANK, code: randomCode() })}><Plus className="h-4 w-4" aria-hidden="true" /> New code</Button>}
+        action={canEdit && <Button onClick={() => setEditing({ ...BLANK, code: randomCode() })}><Plus className="h-4 w-4" aria-hidden="true" /> <span className="btn-label">New code</span></Button>}
       />
       {/* Summary Cards: what codes did, from orders */}
       <section aria-label="What codes did" className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

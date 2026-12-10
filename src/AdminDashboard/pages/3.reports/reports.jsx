@@ -71,7 +71,7 @@ export default function AdminReports() {
       {/* Page Header: the download for the table on show */}
       <PageHeader
         lede="Paid orders in the period. Cancelled and refunded orders are left out of sales; refunds are counted on their own. Stock is as it stands today."
-        action={<Button variant="ghost" onClick={download} disabled={!rows.length}><Download className="h-4 w-4" aria-hidden="true" /> Download CSV</Button>}
+        action={<Button variant="ghost" onClick={download} disabled={!rows.length}><Download className="h-4 w-4" aria-hidden="true" /> <span className="btn-label">Download CSV</span></Button>}
       />
 
       {/* Period: presets, and the date boxes for a custom one */}

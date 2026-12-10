@@ -64,7 +64,7 @@ export default function OrderList() {
       {/* Page Header: Record a sale needs permission to take payments */}
       <PageHeader
         lede={`${orders.length} orders · ${pending} waiting for payment.`}
-        action={can("orders", "payment") && <Button variant="ghost" onClick={() => setCreating(true)}><Store className="h-4 w-4" aria-hidden="true" /> Record a sale</Button>}
+        action={can("orders", "payment") && <Button variant="ghost" onClick={() => setCreating(true)}><Store className="h-4 w-4" aria-hidden="true" /> <span className="btn-label">Record a sale</span></Button>}
       />
       {/* Order Table: filters in a drawer, a row opens its order */}
       <Panel>
