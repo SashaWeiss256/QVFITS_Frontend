@@ -1,4 +1,5 @@
 /* Product Card */
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Heart } from "lucide-react";
 
@@ -18,19 +19,26 @@ import { t } from "@/i18n/translate";
  * to bag" bar along the foot of the picture; on a phone the bar is always
  * there. One label at most (sold out, then sale, then the product's own),
  * small in the photo's corner. The heart saves the piece.
+ *
+ * Under the price, a dot for every colour the piece comes in. Tapping one (or
+ * hovering it on a laptop) turns the card to that colour: its photo, its stock,
+ * the link and Add to bag all follow. A colour's own card starts on its colour.
  */
+const MAX_DOTS = 5;
+
 export default function ProductCard({ product: card, tag, plain = false }) {
   // A colour's own card (utils/colorListing) carries the piece as `base`, and the colour it stands for.
   const p = card.base ?? card;
-  const only = card.cardColor ? [card.cardColor.name] : card.cardColors;
+  // The colour the card is showing: its own colour to start, else none (the piece's cover photo).
+  const [picked, setPicked] = useState(card.cardColor?.name ?? null);
   const { choose } = useSizeChooser();
   const wishlist = useWishlist();
   const { data: offers } = useOffers();
   const { data: facets } = useFacets();
 
   const { data: settings } = useSettings();
-  // A colour's card counts that colour's stock only.
-  const shown = card.cardColor ? forColorName(p, card.cardColor.name) : p;
+  // A picked colour counts that colour's stock only.
+  const shown = picked ? forColorName(p, picked) : p;
   const sold = !anyInStock(shown);
   // Nearly gone across every size: worth saying, under the Settings threshold.
   const left = Object.values(shown.stock).reduce((n, x) => n + x, 0);
@@ -39,17 +47,21 @@ export default function ProductCard({ product: card, tag, plain = false }) {
   const wished = wishlist.has(p.id);
   // Colour names map to swatches in the facets; grey until they load.
   const swatch = (c) => facets?.colors.find((x) => x.name === c)?.swatch ?? "var(--color-line-2)";
-  const href = card.cardColor ? `/product/${p.slug}?color=${encodeURIComponent(card.cardColor.name)}` : `/product/${p.slug}`;
-  const colours = only ?? p.colors;
-  // A colour's card leads with that colour's photos.
-  const colourPhotos = card.cardColor ? p.photos.filter((ph) => ph.colorId === card.cardColor.id) : [];
+  const href = picked ? `/product/${p.slug}?color=${encodeURIComponent(picked)}` : `/product/${p.slug}`;
+  // Every colour the piece comes in, whichever card this is.
+  const colours = p.colors ?? [];
+  const extra = colours.length - MAX_DOTS;
+  // The picked colour's photos lead.
+  const pickedId = picked ? p.colorIds?.[colours.indexOf(picked)] : null;
+  const colourPhotos = pickedId ? p.photos.filter((ph) => ph.colorId === pickedId) : [];
   const photos = colourPhotos.length ? [...colourPhotos, ...p.photos.filter((ph) => !colourPhotos.includes(ph))] : p.photos;
-  const title = card.cardColor ? `${p.name}, ${card.cardColor.name}` : p.name;
+  // A colour's own card is named for the colour it shows.
+  const title = card.cardColor && picked ? `${p.name}, ${picked}` : p.name;
   // A rail names its own tag (New, Best seller) and shows only that; elsewhere: sold out, then sale, then the piece's own.
   const label = sold ? "Sold out" : tag ?? (sale ? `${sale.pct}% off` : p.badge);
 
   // Never picks a size for the shopper: the size dialog asks first.
-  const quickAdd = () => (sold ? notify(`${p.name} is sold out`) : choose([{ product: p, color: card.cardColor?.name ?? only?.[0] }]));
+  const quickAdd = () => (sold ? notify(`${p.name} is sold out`) : choose([{ product: p, color: picked ?? card.cardColors?.[0] }]));
 
   const toggleWish = () => {
     wishlist.toggle(p.id);
@@ -108,8 +120,40 @@ export default function ProductCard({ product: card, tag, plain = false }) {
         <p className="mt-1 text-[0.88rem] text-ink-2 [&_s]:mr-1.5 [&_s]:text-ink-4 [&_b]:font-medium [&_b]:text-brand-600">
           <PriceTag product={p} plain={plain} />
         </p>
-        <div className="mt-2.5 flex items-center gap-1.5">
-          {colours.map((c) => <i key={c} className="block h-2.5 w-2.5 rounded-full ring-1 ring-ink/15" style={{ background: swatch(c) }} title={c} />)}
+        {/* Colours: a dot each, a finger's width apart; the picked one ringed, a sold-out one struck through */}
+        <div className="-ml-1.5 mt-1.5 flex items-center">
+          {colours.slice(0, MAX_DOTS).map((c) => {
+            const on = picked === c;
+            const gone = !anyInStock(forColorName(p, c));
+            return (
+              <button
+                key={c}
+                type="button"
+                className="group/dot grid h-7 w-7 place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-brand-300"
+                aria-label={`${t("Show in")} ${c}${gone ? `, ${t("sold out")}` : ""}`}
+                aria-pressed={on}
+                title={c}
+                onClick={() => setPicked(c)}
+                onPointerEnter={(e) => e.pointerType === "mouse" && setPicked(c)}
+              >
+                <i
+                  className={cn(
+                    "relative block h-3 w-3 overflow-hidden rounded-full ring-1 ring-ink/15 transition-shadow duration-200",
+                    on ? "shadow-[0_0_0_2px_var(--color-cream),0_0_0_3.5px_var(--color-ink)]" : "group-hover/dot:shadow-[0_0_0_2px_var(--color-cream),0_0_0_3.5px_var(--color-ink-4)]",
+                    gone && "opacity-45",
+                  )}
+                  style={{ background: swatch(c) }}
+                >
+                  {gone && <span className="absolute left-1/2 top-1/2 h-px w-[140%] -translate-x-1/2 -translate-y-1/2 -rotate-45 bg-ink" aria-hidden="true" />}
+                </i>
+              </button>
+            );
+          })}
+          {extra > 0 && (
+            <Link to={href} className="ml-0.5 text-[0.78rem] text-ink-3 hover:text-ink" aria-label={`${extra} ${t("more colours")}`}>
+              +{extra}
+            </Link>
+          )}
           {low && <span className="ml-2 text-[0.78rem] text-warn">Only {left} left</span>}
         </div>
       </div>
