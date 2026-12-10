@@ -15,22 +15,23 @@ export default function ReportTable({ columns, rows, loading, money }) {
   const totals = Object.fromEntries(columns.filter(([, , kind]) => RIGHT.has(kind)).map(([key]) => [key, rows.reduce((n, r) => n + (Number(r[key]) || 0), 0)]));
 
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-[640px] border-collapse text-sm">
+    // On a phone the first column stays put while the figures scroll under it.
+    <div className="max-w-full overflow-x-auto">
+      <table className="w-full min-w-max border-collapse text-sm">
         {/* Column Headings */}
         <thead>
           <tr className="text-[.7rem] uppercase tracking-[0.14em] text-ink-4">
             {columns.map(([key, header, kind]) => (
-              <th key={key} scope="col" className={cn("px-4 py-3 font-semibold first:pl-5 last:pr-5 sm:first:pl-6 sm:last:pr-6", RIGHT.has(kind) ? "text-right" : "text-left")}>{header}</th>
+              <th key={key} scope="col" className={cn("px-4 py-3 font-semibold first:pl-5 last:pr-5 sm:first:pl-6 sm:last:pr-6 first:sticky first:left-0 first:z-[1] first:bg-white first:shadow-[1px_0_0_var(--color-line)] sm:first:static sm:first:shadow-none", RIGHT.has(kind) ? "text-right" : "text-left")}>{header}</th>
             ))}
           </tr>
         </thead>
         {/* Rows */}
         <tbody className="divide-y divide-line border-t border-line">
           {rows.map((r, i) => (
-            <tr key={i} className="transition-colors duration-150 hover:bg-cream">
+            <tr key={i} className="group transition-colors duration-150 hover:bg-cream">
               {columns.map(([key, , kind], j) => (
-                <td key={key} className={cn("px-4 py-2.5 first:pl-5 last:pr-5 sm:first:pl-6 sm:last:pr-6", RIGHT.has(kind) && "text-right tabular-nums", j === 0 && "font-semibold")}>{show(kind, r[key])}</td>
+                <td key={key} className={cn("px-4 py-2.5 first:pl-5 last:pr-5 sm:first:pl-6 sm:last:pr-6 first:sticky first:left-0 first:z-[1] first:bg-white first:shadow-[1px_0_0_var(--color-line)] sm:first:static sm:first:shadow-none first:group-hover:bg-cream", RIGHT.has(kind) && "text-right tabular-nums", j === 0 && "font-semibold")}>{show(kind, r[key])}</td>
               ))}
             </tr>
           ))}
@@ -39,7 +40,7 @@ export default function ReportTable({ columns, rows, loading, money }) {
         <tfoot>
           <tr className="border-t-2 border-line-2 font-bold">
             {columns.map(([key, , kind], j) => (
-              <td key={key} className={cn("px-4 py-3 first:pl-5 last:pr-5 sm:first:pl-6 sm:last:pr-6", RIGHT.has(kind) && "text-right tabular-nums")}>
+              <td key={key} className={cn("px-4 py-3 first:pl-5 last:pr-5 sm:first:pl-6 sm:last:pr-6 first:sticky first:left-0 first:z-[1] first:bg-white first:shadow-[1px_0_0_var(--color-line)] sm:first:static sm:first:shadow-none", RIGHT.has(kind) && "text-right tabular-nums")}>
                 {j === 0 ? "Total" : key in totals ? show(kind, totals[key]) : ""}
               </td>
             ))}

@@ -39,7 +39,7 @@ export default function Modal({ isOpen, onClose, title, size = "md", dismissable
         className={cn("relative z-[81] flex max-h-[90dvh] w-full flex-col overflow-hidden rounded-[22px] border border-line bg-cream shadow-sh-3", SIZES[size])}
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-line px-6 py-4">
+        <div className="flex items-center justify-between border-b border-line px-4 py-4 sm:px-6">
           <h2 id={titleId} className="text-[1.2rem]">{title}</h2>
           <button type="button" onClick={onClose} disabled={!dismissable} aria-label={t("Close")} className="icon-btn">
             <X className="h-5 w-5" aria-hidden="true" />
@@ -47,9 +47,9 @@ export default function Modal({ isOpen, onClose, title, size = "md", dismissable
         </div>
 
         {/* Body */}
-        <div data-lenis-prevent className="flex-1 overflow-y-auto p-6">{children}</div>
+        <div data-lenis-prevent className="flex-1 overflow-y-auto p-4 sm:p-6">{children}</div>
 
-        {footer && <div className="border-t border-line bg-white px-6 py-4">{footer}</div>}
+        {footer && <div className="border-t border-line bg-white px-4 py-4 sm:px-6">{footer}</div>}
       </div>
     </div>,
     document.body,

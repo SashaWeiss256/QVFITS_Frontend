@@ -104,7 +104,7 @@ export default function VariantMatrix({ product, colors, sizes, onChange, onCrea
               </tbody>
             </table>
           </div>
-          <p className="mt-1.5 text-xs text-ink-3">{product.variants.length} SKUs · {product.variants.reduce((n, v) => n + v.stock, 0)} units. Hover a cell for its SKU.</p>
+          <p className="mt-1.5 text-xs text-ink-3">{product.variants.length} SKUs · {product.variants.reduce((n, v) => n + v.stock, 0)} units. Hover a cell for its SKU (on a phone, the Stock page lists them).</p>
         </div>
       )}
     </div>

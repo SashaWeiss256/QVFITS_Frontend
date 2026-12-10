@@ -24,8 +24,25 @@ export default function RecentOrders({ orders = [], loading, money, canOpen }) {
       ) : orders.length === 0 ? (
         <p className="m-0 p-6 text-sm text-ink-3">No orders yet. Orders from the shop and WhatsApp land here.</p>
       ) : (
-        <div className="overflow-x-auto">
-          {/* Orders Table: scrolls sideways on a phone instead of squeezing */}
+        <>
+        {/* Phones: one stacked row per order, no sideways scrolling */}
+        <ul className="m-0 list-none divide-y divide-line border-t border-line p-0 sm:hidden">
+          {orders.map((o) => (
+            <li key={o.id} className="grid gap-1.5 px-5 py-3 text-sm">
+              <div className="flex items-baseline justify-between gap-3">
+                <span className="font-semibold tabular-nums">{o.ref}</span>
+                <span className="font-semibold tabular-nums">{money(o.total)}</span>
+              </div>
+              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
+                <span className="min-w-0 text-ink-2 [overflow-wrap:anywhere]">
+                  {o.name} <span className="whitespace-nowrap text-ink-4">· {formatDate(o.createdAt)}</span>
+                </span>
+                <StatusChip status={o.status} />
+              </div>
+            </li>
+          ))}
+        </ul>
+        <div className="hidden overflow-x-auto sm:block">
           <table className="w-full min-w-[560px] border-collapse text-sm">
             <thead>
               <tr className="text-left text-[.7rem] uppercase tracking-[0.14em] text-ink-4">
@@ -49,6 +66,7 @@ export default function RecentOrders({ orders = [], loading, money, canOpen }) {
             </tbody>
           </table>
         </div>
+        </>
       )}
     </Panel>
   );
