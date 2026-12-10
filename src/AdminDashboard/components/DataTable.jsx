@@ -9,12 +9,13 @@ import {
   getSortedRowModel,
   useReactTable,
 } from "@tanstack/react-table";
-import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Download, MoreHorizontal, Search, SlidersHorizontal, X } from "lucide-react";
+import { ArrowDown, ArrowDownUp, ArrowUp, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Download, MoreHorizontal, Search, SlidersHorizontal, X } from "lucide-react";
 
 import Skeleton from "@/components/ui/Skeleton";
 import { matchesSearch } from "@/utils/search";
 import { cn } from "@/utils/cn";
 import { readStored, writeStored } from "@/utils/storage";
+import { PHONE, useMediaQuery } from "@/utils/useMediaQuery";
 import { downloadCsv } from "../lib/csv";
 import { useUrlFilters } from "../lib/useUrlFilters";
 import FilterDrawer from "./FilterDrawer";
@@ -70,6 +71,10 @@ function pageList(index, count) {
  * - Selection counts only rows that are still in the list and still match, so a
  *   bulk action never touches something the admin can no longer see.
  * - Export is what is on screen: filtered and in the order it is sorted.
+ *
+ * On a phone each row is a card instead of a table row: the first column is its title, the
+ * rest are label and value pairs under it. A column can say `card: "hide"` (left off the card)
+ * or `card: "wide"` (a full line). Sorting moves to a Sort by control, as there are no headers.
  */
 export default function DataTable({
   rows = NONE,
@@ -102,6 +107,7 @@ export default function DataTable({
   const [rowSelection, setRowSelection] = useState({});
   const [pagination, setPagination] = useState(() => ({ pageIndex: 0, pageSize: storedSize() }));
   const topRef = useRef(null);
+  const phone = useMediaQuery(PHONE);
 
   // The ticked values per filter: any number from the URL in drawer mode, one from a select otherwise.
   const drawerValues = urlFilters.values;
@@ -161,7 +167,7 @@ export default function DataTable({
         enableSorting: Boolean(c.sort),
         enableGlobalFilter: false,
         sortingFn: c.sort ? (a, b) => compare(c.sort(a.original), c.sort(b.original)) : undefined,
-        meta: { align: c.align },
+        meta: { align: c.align, card: c.card, label: c.label },
       });
     });
 
@@ -223,6 +229,8 @@ export default function DataTable({
   });
 
   const filtered = table.getFilteredRowModel().rows;
+  const sortable = columns.filter((c) => c.sort);
+  const sortedBy = sorting[0];
   const pageRows = table.getRowModel().rows;
   const { pageIndex, pageSize } = pagination;
   const pageCount = table.getPageCount();
@@ -323,7 +331,8 @@ export default function DataTable({
   };
 
   return (
-    <div ref={topRef}>
+    // min-w-0: in a grid or flex parent the table would otherwise count at its full width.
+    <div ref={topRef} className="min-w-0">
       {/* Toolbar */}
       <div className="mb-4 flex flex-wrap items-center gap-2">
         {search && (
@@ -343,7 +352,7 @@ export default function DataTable({
         {toolbar}
         {/* The controls sit together on the right: the filters, rows per page, then Export. The
             search (and anything a page adds, via `toolbar`) stays on the left. */}
-        <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
+        <div className="ml-auto flex flex-wrap items-center justify-end gap-2 max-sm:w-full max-sm:[&>*]:flex-1">
           {filterDrawer && filters.length > 0 && (
             <button type="button" className="btn btn--ghost h-11 min-h-0 px-4 text-[.85rem]" onClick={() => setDrawerOpen(true)}>
               <SlidersHorizontal className="h-4 w-4" aria-hidden="true" /> Filters
@@ -352,7 +361,7 @@ export default function DataTable({
           )}
           {!filterDrawer &&
             filters.map((f) => (
-              <label key={f.id} className="min-w-[150px]">
+              <label key={f.id} className="min-w-[150px] max-sm:min-w-0 max-sm:flex-1">
                 <span className="sr-only">{f.label}</span>
                 <select
                   className="select h-11 w-full py-0"
@@ -371,7 +380,7 @@ export default function DataTable({
           {rows.length > PAGE_SIZES[0] && (
             <label>
               <span className="sr-only">Rows per page</span>
-              <select className="select h-11 w-auto py-0" value={pageSize} onChange={(e) => changeSize(Number(e.target.value))}>
+              <select className="select h-11 w-full py-0 sm:w-auto" value={pageSize} onChange={(e) => changeSize(Number(e.target.value))}>
                 {PAGE_SIZES.map((n) => (
                   <option key={n} value={n}>
                     {n} per page
@@ -432,86 +441,186 @@ export default function DataTable({
         </div>
       )}
 
-      {/* Table */}
-      <div className="overflow-x-auto">
-        <table className="w-full border-collapse text-left text-[.92rem]" aria-busy={loading}>
-          <thead>
-            {table.getHeaderGroups().map((headerGroup) => (
-              <tr key={headerGroup.id} className="border-b border-line">
-                {headerGroup.headers.map((header) => {
-                  const meta = header.column.columnDef.meta || {};
-                  const isSortable = header.column.getCanSort();
-                  const sortDir = header.column.getIsSorted();
+      {/* Phones: Sort by, and Select all now there is no header row */}
+      {phone && !loading && filtered.length > 0 && (bulkActions || sortable.length > 0) && (
+        <div className="mb-3 flex items-center gap-2">
+          {bulkActions && (
+            <label className="mr-auto inline-flex min-h-11 items-center gap-2 text-sm text-ink-2">
+              <input
+                type="checkbox"
+                checked={table.getIsAllPageRowsSelected()}
+                ref={(el) => {
+                  if (el) el.indeterminate = table.getIsSomePageRowsSelected();
+                }}
+                onChange={table.getToggleAllPageRowsSelectedHandler()}
+              />
+              Select all
+            </label>
+          )}
+          {sortable.length > 0 && (
+            <>
+              <label className={cn("min-w-0 flex-1", bulkActions && "max-w-[60%]")}>
+                <span className="sr-only">Sort by</span>
+                <select
+                  className="select h-11 w-full py-0"
+                  value={sortedBy?.id ?? ""}
+                  onChange={(e) => setSorting(e.target.value ? [{ id: e.target.value, desc: sortedBy?.desc ?? false }] : [])}
+                >
+                  <option value="">Sort: as listed</option>
+                  {sortable.map((c) => (
+                    <option key={c.key} value={c.key}>
+                      Sort: {c.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <button
+                type="button"
+                className="icon-btn shrink-0 border border-line-2 bg-white"
+                disabled={!sortedBy}
+                aria-label={sortedBy?.desc ? "Sorted high to low, switch to low to high" : "Sorted low to high, switch to high to low"}
+                onClick={() => setSorting([{ ...sortedBy, desc: !sortedBy.desc }])}
+              >
+                {sortedBy?.desc ? <ArrowDown className="h-4 w-4" aria-hidden="true" /> : sortedBy ? <ArrowUp className="h-4 w-4" aria-hidden="true" /> : <ArrowDownUp className="h-4 w-4" aria-hidden="true" />}
+              </button>
+            </>
+          )}
+        </div>
+      )}
 
-                  return (
-                    <th
-                      key={header.id}
-                      scope="col"
-                      className={cn("px-3 py-3", meta.width, meta.align === "right" && "text-right", !meta.isSelect && !meta.isAction && "eyebrow whitespace-nowrap")}
-                      aria-sort={sortDir ? (sortDir === "asc" ? "ascending" : "descending") : isSortable ? "none" : undefined}
-                    >
-                      {header.isPlaceholder ? null : isSortable ? (
-                        <button type="button" className="-my-2 inline-flex min-h-10 items-center gap-1 uppercase hover:text-ink" onClick={header.column.getToggleSortingHandler()}>
-                          {flexRender(header.column.columnDef.header, header.getContext())}
-                          {sortDir === "asc" && <ArrowUp className="h-3 w-3" aria-hidden="true" />}
-                          {sortDir === "desc" && <ArrowDown className="h-3 w-3" aria-hidden="true" />}
-                        </button>
-                      ) : (
-                        flexRender(header.column.columnDef.header, header.getContext())
-                      )}
-                    </th>
-                  );
-                })}
-              </tr>
+      {phone ? (
+        <ul className="m-0 grid list-none gap-2.5 p-0" aria-busy={loading}>
+          {loading &&
+            Array.from({ length: 4 }, (_, i) => (
+              <li key={i} className="rounded-[18px] border border-line bg-white p-4">
+                <Skeleton className="h-5 w-2/3" />
+                <Skeleton className="mt-3 h-4 w-full" />
+              </li>
             ))}
-          </thead>
-          <tbody>
-            {loading &&
-              Array.from({ length: 4 }, (_, i) => (
-                <tr key={i} className="border-b border-line">
-                  <td colSpan={table.getVisibleLeafColumns().length || 1} className="px-3 py-3">
-                    <Skeleton className="h-5 w-full" />
-                  </td>
-                </tr>
-              ))}
-
-            {!loading &&
-              pageRows.map((row) => (
-                <tr
+          {!loading &&
+            pageRows.map((row) => {
+              const cells = row.getVisibleCells();
+              const select = cells.find((c) => c.column.columnDef.meta?.isSelect);
+              const menu = cells.find((c) => c.column.columnDef.meta?.isAction);
+              const [head, ...rest] = cells.filter((c) => {
+                const meta = c.column.columnDef.meta || {};
+                return !meta.isSelect && !meta.isAction && meta.card !== "hide";
+              });
+              return (
+                <li
                   key={row.id}
                   className={cn(
-                    "border-b border-line transition-colors last:border-0 hover:bg-brand-50 focus-visible:bg-brand-50 focus-visible:outline-none",
-                    onRowClick && "cursor-pointer",
-                    row.getIsSelected() && "bg-brand-50",
+                    "rounded-[18px] border border-line bg-white p-3.5 shadow-sh-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-300",
+                    onRowClick && "cursor-pointer active:bg-brand-50",
+                    row.getIsSelected() && "border-brand-200 bg-brand-50",
                   )}
                   tabIndex={onRowClick ? 0 : undefined}
                   onClick={onRowClick ? rowClick(row) : undefined}
                   onKeyDown={onRowClick ? rowKeyDown(row) : undefined}
                 >
-                  {row.getVisibleCells().map((cell) => {
-                    const meta = cell.column.columnDef.meta || {};
+                  <div className="flex items-start gap-3">
+                    {select && <div className="grid min-h-8 place-items-center">{flexRender(select.column.columnDef.cell, select.getContext())}</div>}
+                    <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">{head && flexRender(head.column.columnDef.cell, head.getContext())}</div>
+                    {menu && <div className="-my-1.5 -mr-1.5 shrink-0">{flexRender(menu.column.columnDef.cell, menu.getContext())}</div>}
+                  </div>
+                  {rest.length > 0 && (
+                    <dl className="m-0 mt-3 grid grid-cols-2 gap-x-4 gap-y-2.5 border-t border-line pt-3 text-[.88rem]">
+                      {rest.map((cell) => {
+                        const meta = cell.column.columnDef.meta || {};
+                        return (
+                          <div key={cell.id} className={cn("min-w-0", meta.card === "wide" && "col-span-2")}>
+                            {meta.label && <dt className="eyebrow text-[10.5px]">{meta.label}</dt>}
+                            <dd className="m-0 mt-0.5 min-w-0 [overflow-wrap:anywhere]">{flexRender(cell.column.columnDef.cell, cell.getContext())}</dd>
+                          </div>
+                        );
+                      })}
+                    </dl>
+                  )}
+                </li>
+              );
+            })}
+        </ul>
+      ) : (
+        <div className="max-w-full overflow-x-auto">
+          <table className="w-full border-collapse text-left text-[.92rem]" aria-busy={loading}>
+            <thead>
+              {table.getHeaderGroups().map((headerGroup) => (
+                <tr key={headerGroup.id} className="border-b border-line">
+                  {headerGroup.headers.map((header) => {
+                    const meta = header.column.columnDef.meta || {};
+                    const isSortable = header.column.getCanSort();
+                    const sortDir = header.column.getIsSorted();
+
                     return (
-                      <td key={cell.id} className={cn("px-3 py-3 align-middle", meta.align === "right" && "whitespace-nowrap text-right")}>
-                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                      </td>
+                      <th
+                        key={header.id}
+                        scope="col"
+                        className={cn("px-3 py-3", meta.width, meta.align === "right" && "text-right", !meta.isSelect && !meta.isAction && "eyebrow whitespace-nowrap")}
+                        aria-sort={sortDir ? (sortDir === "asc" ? "ascending" : "descending") : isSortable ? "none" : undefined}
+                      >
+                        {header.isPlaceholder ? null : isSortable ? (
+                          <button type="button" className="-my-2 inline-flex min-h-10 items-center gap-1 uppercase hover:text-ink" onClick={header.column.getToggleSortingHandler()}>
+                            {flexRender(header.column.columnDef.header, header.getContext())}
+                            {sortDir === "asc" && <ArrowUp className="h-3 w-3" aria-hidden="true" />}
+                            {sortDir === "desc" && <ArrowDown className="h-3 w-3" aria-hidden="true" />}
+                          </button>
+                        ) : (
+                          flexRender(header.column.columnDef.header, header.getContext())
+                        )}
+                      </th>
                     );
                   })}
                 </tr>
               ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {loading &&
+                Array.from({ length: 4 }, (_, i) => (
+                  <tr key={i} className="border-b border-line">
+                    <td colSpan={table.getVisibleLeafColumns().length || 1} className="px-3 py-3">
+                      <Skeleton className="h-5 w-full" />
+                    </td>
+                  </tr>
+                ))}
 
-        {!loading && !filtered.length && (
-          <div className="py-10 text-center text-ink-3">
-            <p className="m-0">{rows.length ? "Nothing matches. Try another search or filter." : emptyText}</p>
-            {rows.length > 0 && (globalFilter || activeCount > 0) && (
-              <button type="button" className="mt-3 text-[.9rem] font-semibold text-brand-600 hover:underline" onClick={clearAll}>
-                Clear search and filters
-              </button>
-            )}
-          </div>
-        )}
-      </div>
+              {!loading &&
+                pageRows.map((row) => (
+                  <tr
+                    key={row.id}
+                    className={cn(
+                      "border-b border-line transition-colors last:border-0 hover:bg-brand-50 focus-visible:bg-brand-50 focus-visible:outline-none",
+                      onRowClick && "cursor-pointer",
+                      row.getIsSelected() && "bg-brand-50",
+                    )}
+                    tabIndex={onRowClick ? 0 : undefined}
+                    onClick={onRowClick ? rowClick(row) : undefined}
+                    onKeyDown={onRowClick ? rowKeyDown(row) : undefined}
+                  >
+                    {row.getVisibleCells().map((cell) => {
+                      const meta = cell.column.columnDef.meta || {};
+                      return (
+                        <td key={cell.id} className={cn("px-3 py-3 align-middle", meta.align === "right" && "whitespace-nowrap text-right")}>
+                          {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {!loading && !filtered.length && (
+        <div className="py-10 text-center text-ink-3">
+          <p className="m-0">{rows.length ? "Nothing matches. Try another search or filter." : emptyText}</p>
+          {rows.length > 0 && (globalFilter || activeCount > 0) && (
+            <button type="button" className="mt-3 text-[.9rem] font-semibold text-brand-600 hover:underline" onClick={clearAll}>
+              Clear search and filters
+            </button>
+          )}
+        </div>
+      )}
 
       {/* Paging: always at the bottom, what is showing and where to go next. */}
       {filtered.length > 0 && (
@@ -520,14 +629,20 @@ export default function DataTable({
             Showing {firstRow} to {lastRow} of {filtered.length}
           </span>
           {pageCount > 1 && (
-            <nav className="flex items-center gap-1" aria-label="Pages">
-              <button type="button" className="icon-btn" aria-label="First page" disabled={!table.getCanPreviousPage()} onClick={() => goTo(0)}>
+            <nav className="flex flex-wrap items-center gap-1 max-sm:ml-auto" aria-label="Pages">
+              <button type="button" className="icon-btn max-sm:hidden" aria-label="First page" disabled={!table.getCanPreviousPage()} onClick={() => goTo(0)}>
                 <ChevronsLeft className="h-4 w-4" />
               </button>
               <button type="button" className="icon-btn" aria-label="Previous page" disabled={!table.getCanPreviousPage()} onClick={() => goTo(pageIndex - 1)}>
                 <ChevronLeft className="h-4 w-4" />
               </button>
-              {pageList(pageIndex, pageCount).map((p, i) =>
+              {/* A phone has no room for every number: "3 / 12" between the arrows. */}
+              {phone && (
+                <span className="px-2 text-sm font-semibold tabular-nums text-ink-2">
+                  {pageIndex + 1} / {pageCount}
+                </span>
+              )}
+              {!phone && pageList(pageIndex, pageCount).map((p, i) =>
                 p === null ? (
                   <span key={`gap-${i}`} className="px-1 text-ink-4" aria-hidden="true">
                     …
@@ -551,7 +666,7 @@ export default function DataTable({
               <button type="button" className="icon-btn" aria-label="Next page" disabled={!table.getCanNextPage()} onClick={() => goTo(pageIndex + 1)}>
                 <ChevronRight className="h-4 w-4" />
               </button>
-              <button type="button" className="icon-btn" aria-label="Last page" disabled={!table.getCanNextPage()} onClick={() => goTo(pageCount - 1)}>
+              <button type="button" className="icon-btn max-sm:hidden" aria-label="Last page" disabled={!table.getCanNextPage()} onClick={() => goTo(pageCount - 1)}>
                 <ChevronsRight className="h-4 w-4" />
               </button>
             </nav>

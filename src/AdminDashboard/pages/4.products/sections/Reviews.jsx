@@ -36,7 +36,7 @@ export default function AdminReviews() {
 
   const columns = [
     { key: "name", label: "From", sort: (r) => r.name, render: (r) => <strong>{r.name}</strong> },
-    { key: "text", label: "Review", render: (r) => <span className="line-clamp-2 max-w-md">{"★".repeat(r.stars ?? 0)} {r.text}</span> },
+    { key: "text", label: "Review", card: "wide", render: (r) => <span className="line-clamp-2 max-w-md">{"★".repeat(r.stars ?? 0)} {r.text}</span> },
     { key: "product", label: "Piece", render: (r) => productName(r.productId) ?? <span className="text-ink-4">The shop</span> },
     { key: "status", label: "Status", render: (r) => <StatusChip status={r.status} label={r.status === "pending" ? "Waiting" : undefined} /> },
     { key: "createdAt", label: "Date", sort: (r) => r.createdAt, render: (r) => formatDate(r.createdAt) },

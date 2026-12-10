@@ -45,7 +45,7 @@ export default function AdminMessages() {
           columns={[
             { key: "name", label: "From", render: (m) => <strong className={m.status === "new" ? "font-display" : "font-normal"}>{m.name}</strong> },
             { key: "topic", label: "About", render: (m) => m.topic ?? "" },
-            { key: "message", label: "Message", render: (m) => <span className="line-clamp-1 max-w-md text-ink-3">{m.message}</span> },
+            { key: "message", label: "Message", card: "wide", render: (m) => <span className="line-clamp-1 max-w-md text-ink-3">{m.message}</span> },
             { key: "status", label: "Status", render: (m) => <StatusChip status={m.status} /> },
             { key: "createdAt", label: "Sent", sort: (m) => m.createdAt, render: (m) => formatDateTime(m.createdAt) },
           ]}

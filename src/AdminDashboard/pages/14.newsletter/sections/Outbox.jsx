@@ -71,7 +71,7 @@ export default function Outbox() {
             { key: "createdAt", label: "When", sort: (m) => m.createdAt, render: (m) => formatDateTime(m.createdAt) },
             { key: "to", label: "To", sort: (m) => m.to },
             { key: "kind", label: "Kind", render: (m) => KIND[m.kind] ?? m.kind },
-            { key: "subject", label: "Email", render: (m) => <span><strong>{m.subject}</strong><span className="block max-w-[38ch] truncate text-xs text-ink-3">{m.body}</span></span> },
+            { key: "subject", label: "Email", card: "wide", render: (m) => <span><strong>{m.subject}</strong><span className="block max-w-[38ch] truncate text-xs text-ink-3">{m.body}</span></span> },
             { key: "status", label: "Status", sort: (m) => m.status, render: (m) => <span title={m.error ?? undefined}><StatusChip status={m.status} label={STATUS[m.status] ?? m.status} />{m.error && m.status !== "no_email" && <span className="mt-1 block max-w-[28ch] truncate text-xs text-ink-3">{m.error}</span>}</span> },
             { key: "link", label: "Link", render: (m) => (m.link ? <Link to={m.link} className="text-brand-600 underline" target="_blank">Open</Link> : m.ref ? m.ref : <span className="text-ink-4">-</span>) },
           ]}

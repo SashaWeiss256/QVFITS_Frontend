@@ -19,7 +19,7 @@ export default function VeeQuestions() {
 
   const columns = [
     { key: "text", label: "Question", sort: (q) => q.text, render: (q) => q.text },
-    { key: "answered", label: "Answer", sort: (q) => (q.answered ? 1 : 0), render: (q) => <StatusChip status={q.answered ? "active" : "pending"} label={q.answered ? "Answered" : "Not answered"} /> },
+    { key: "answered", label: "Answer", card: "wide", sort: (q) => (q.answered ? 1 : 0), render: (q) => <StatusChip status={q.answered ? "active" : "pending"} label={q.answered ? "Answered" : "Not answered"} /> },
     { key: "createdAt", label: "Asked", sort: (q) => q.createdAt, render: (q) => formatDateTime(q.createdAt) },
   ];
 

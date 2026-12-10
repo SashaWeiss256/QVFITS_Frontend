@@ -52,7 +52,7 @@ export default function Returns() {
     { key: "orderRef", label: "Order", render: (r) => <strong className="font-display">{r.orderRef}</strong> },
     { key: "name", label: "Customer" },
     { key: "resolution", label: "Wants", render: (r) => (r.resolution === "refund" ? "Refund" : "Exchange") },
-    { key: "reason", label: "Why" },
+    { key: "reason", label: "Why", card: "wide" },
     { key: "status", label: "Status", render: (r) => <StatusChip status={r.status} /> },
     { key: "value", label: "Value", align: "right", sort: value, render: (r) => moneyBase(value(r)) },
     { key: "createdAt", label: "Asked", sort: (r) => r.createdAt, render: (r) => formatDate(r.createdAt) },

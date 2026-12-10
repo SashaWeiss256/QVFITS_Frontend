@@ -25,7 +25,7 @@ export default function AdminActivity() {
             { key: "at", label: "When", sort: (r) => r.at, render: (r) => <span className="whitespace-nowrap">{formatDateTime(r.at)}</span> },
             { key: "actorName", label: "Who" },
             { key: "module", label: "Where", render: (r) => moduleLabel(r.module) },
-            { key: "summary", label: "What" },
+            { key: "summary", label: "What", card: "wide" },
           ]}
           initialSort={{ key: "at", dir: "desc" }}
           search={(r) => `${r.summary} ${r.actorName}`}

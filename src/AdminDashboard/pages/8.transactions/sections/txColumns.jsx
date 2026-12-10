@@ -13,6 +13,8 @@ export const txColumns = ({ methodLabel, money }) => [
   {
     key: "status",
     label: "Status",
+    // The reason and Check button need the room on a phone card.
+    card: "wide",
     // Pending, failed or abandoned at the gateway: Check asks it again. The reason shows under the chip.
     render: (t) => (
       <span className="flex flex-col gap-1">
