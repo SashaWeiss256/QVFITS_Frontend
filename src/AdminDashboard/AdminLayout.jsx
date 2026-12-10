@@ -103,7 +103,7 @@ export default function AdminLayout() {
         onToggleCollapsed={toggleCollapsed}
         onSignOut={handleSignOut}
       />
-      <main ref={mainRef} className="flex min-w-0 flex-1 flex-col overflow-y-auto">
+      <main ref={mainRef} className="flex min-w-0 flex-1 flex-col overflow-x-clip overflow-y-auto">
         <AdminHeader title={title} trail={trail} onOpenMenu={() => setMenuOpen(true)} actionsRef={setHeaderSlot} />
         <div className="mx-auto w-full max-w-[1400px] min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
           {viewOnly && (

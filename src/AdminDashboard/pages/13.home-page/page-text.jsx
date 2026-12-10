@@ -64,7 +64,7 @@ function PageCopy({ doc, page }) {
   return (
     <>
       <Panel>
-        <fieldset disabled={!canEdit} className="m-0 grid gap-4 border-0 p-0">
+        <fieldset disabled={!canEdit} className="m-0 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 border-0 p-0">
           {Object.entries(draft).map(([k, v]) => (
             <CopyEditor key={k} label={human(k)} value={v} original={original?.[k]} onChange={(nv) => set(k, nv)} />
           ))}

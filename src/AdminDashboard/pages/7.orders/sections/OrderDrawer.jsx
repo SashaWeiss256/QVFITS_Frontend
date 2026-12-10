@@ -113,7 +113,7 @@ export default function OrderDrawer({ order, settings, methods, onClose }) {
       <section className="mb-6 grid gap-4 sm:grid-cols-2">
         <div>
           <h3 className="mb-1 text-base">Customer</h3>
-          <p className="m-0 text-sm">{order.name}<br />{order.phone}{order.email && <><br />{order.email}</>}</p>
+          <p className="m-0 text-sm [overflow-wrap:anywhere]">{order.name}<br />{order.phone}{order.email && <><br />{order.email}</>}</p>
           <a className="btn btn--soft mt-2 min-h-9 px-3 text-xs" href={whatsappLink(order.phone.replace(/\D/g, "").replace(/^0/, "256"), `Hi ${order.name.split(" ")[0]}, this is QVFITS about your order ${order.ref}.`)} target="_blank" rel="noopener noreferrer">
             <MessageCircle className="h-4 w-4" /> WhatsApp them
           </a>

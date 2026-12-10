@@ -35,7 +35,7 @@ function Editor({ doc }) {
     <>
       <Panel>
         {/* Chart: readable without the edit permission, editable with it */}
-        <fieldset disabled={!canEdit} className="m-0 min-w-0 overflow-x-auto border-0 p-0">
+        <fieldset disabled={!canEdit} className="m-0 min-w-0 max-w-full overflow-x-auto border-0 p-0">
           <table className="w-full border-collapse text-sm">
             {/* Column Headings */}
             <thead>

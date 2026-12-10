@@ -31,7 +31,7 @@ function Editor({ doc }) {
 
   return (
     <>
-      <fieldset disabled={!canEdit} className="m-0 grid gap-6 border-0 p-0">
+      <fieldset disabled={!canEdit} className="m-0 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-6 border-0 p-0">
         {/* The Assistant: on or off, her name and her greeting */}
         <Panel title="The assistant">
           <div className="grid gap-4">

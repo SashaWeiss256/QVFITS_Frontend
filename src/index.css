@@ -173,6 +173,9 @@
   }
   /* The admin keeps the plain sans headings; the serif is the shop's voice */
   .admin-root :is(h1, h2, h3, h4) { font-family: var(--font-display); font-weight: 700; letter-spacing: -0.03em; }
+  /* A fieldset grows to its widest child by default (min-width: min-content), which pushed
+     whole admin pages wider than a phone. Let it shrink like any other box. */
+  .admin-root fieldset { min-width: 0; }
   /* Brand book type scale: H1 38 to 70 px, H2 28 to 43 px, H3 18 to 23 px */
   h1 { font-size: clamp(2rem, 4.2vw, 3.5rem); }
   h2 { font-size: clamp(1.5rem, 2.5vw, 2.1rem); }

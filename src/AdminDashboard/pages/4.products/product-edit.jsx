@@ -184,7 +184,7 @@ function Editor({ existing, products }) {
         </div>
       )}
 
-      <fieldset disabled={readOnly} className="m-0 grid min-w-0 gap-8 border-0 p-0 lg:grid-cols-[minmax(0,1fr)_360px]">
+      <fieldset disabled={readOnly} className="m-0 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-8 border-0 p-0 lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="grid min-w-0 gap-8">
           <Panel title="Basics">
             <div className="grid gap-5">
@@ -246,7 +246,7 @@ function Editor({ existing, products }) {
 
         {/* The sell-side decisions, in the order they are made: whether it is live and what it costs,
             where it sits in the shop, then the labels that promote it. */}
-        <div className="grid content-start gap-8">
+        <div className="grid min-w-0 content-start gap-8">
           <Panel title="Publish and price">
             <div className="grid gap-5">
               <Field label="Visibility" options={[{ value: "draft", label: "Draft, hidden from the shop" }, { value: "active", label: "Active, on sale" }, { value: "archived", label: "Archived" }]} value={p.status} onChange={(e) => patch({ status: e.target.value })} />

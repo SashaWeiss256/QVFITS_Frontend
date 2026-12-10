@@ -45,7 +45,7 @@ export default function VariantMatrix({ product, colors, sizes, onChange, onCrea
   const colorName = (id) => colors.find((c) => c.id === id)?.name ?? id;
 
   return (
-    <div className="grid gap-5">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-5">
       <fieldset className="m-0 border-0 p-0">
         <legend className="mb-3 text-[.82rem] font-medium text-ink-3">Colours</legend>
         <div className="flex flex-wrap gap-2">
@@ -76,7 +76,7 @@ export default function VariantMatrix({ product, colors, sizes, onChange, onCrea
             <input className="input w-24 min-h-9 py-1" inputMode="numeric" placeholder="Qty" value={fill} onChange={(e) => setFill(e.target.value)} aria-label="Quantity for every cell" />
             <button type="button" className="btn btn--soft min-h-9 px-3 text-xs" disabled={fill === ""} onClick={() => onChange({ variants: product.variants.map((v) => ({ ...v, stock: Math.max(0, Number(fill) || 0) })) })}>Set all</button>
           </div>
-          <div className="overflow-x-auto rounded-[18px] border border-line bg-white">
+          <div className="min-w-0 max-w-full overflow-x-auto rounded-[18px] border border-line bg-white">
             <table className="w-full border-collapse text-sm">
               <thead>
                 <tr className="border-b border-line">

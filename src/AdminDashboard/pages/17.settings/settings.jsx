@@ -48,7 +48,7 @@ function Editor({ doc }) {
     <>
       <PageHeader lede="Shop details, delivery, payments and the rules the shop runs on." />
       <Tabs tabs={TABS} value={tab} onChange={setTab} />
-      <fieldset disabled={!canEdit} className="m-0 grid gap-6 border-0 p-0">
+      <fieldset disabled={!canEdit} className="m-0 grid min-w-0 grid-cols-[minmax(0,1fr)] gap-6 border-0 p-0">
         {/* Fields: each tab's groups come from settingsGroups.js */}
         {GROUPS[tab] && <SettingsFields groups={GROUPS[tab]} draft={draft} set={set} />}
         {/* Delivery: the free-delivery level for every zone, then the zones */}
