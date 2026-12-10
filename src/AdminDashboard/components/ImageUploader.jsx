@@ -145,7 +145,9 @@ export default function ImageUploader({ value = [], onChange, single = false, co
           <button
             type="button"
             className={cn(
-              "grid place-items-center rounded-[18px] border border-dashed border-line-2 bg-sand-50 text-sm text-ink-3 transition-colors duration-200 hover:border-ink hover:bg-sand-100 hover:text-ink",
+              // @container: the icon sits beside the words only when the zone itself is wide enough, not
+              // when the screen is (a narrow column on a laptop would squeeze them otherwise).
+              "@container grid place-items-center rounded-[18px] border border-dashed border-line-2 bg-sand-50 px-4 text-sm text-ink-3 transition-colors duration-200 hover:border-ink hover:bg-sand-100 hover:text-ink",
               value.length ? "min-h-64" : "col-span-full min-h-40 py-8",
             )}
             onClick={() => input.current?.click()}
@@ -153,11 +155,11 @@ export default function ImageUploader({ value = [], onChange, single = false, co
             onDrop={(e) => { e.preventDefault(); add(e.dataTransfer.files); }}
             disabled={busy}
           >
-            <span className={cn("flex items-center gap-3", value.length ? "flex-col" : "flex-col sm:flex-row")}>
-              <ImagePlus className="h-6 w-6" aria-hidden="true" />
-              <span className="text-center sm:text-left">
-                <strong className="block text-sm font-medium">{busy ? "Uploading…" : single && value.length ? "Replace" : value.length ? "Add more" : "Add photos"}</strong>
-                {!value.length && <span className="block text-xs text-ink-4">Click or drop them here. Several at once is fine.</span>}
+            <span className={cn("flex items-center gap-3", value.length ? "flex-col" : "flex-col @[20rem]:flex-row")}>
+              <ImagePlus className="h-6 w-6 shrink-0" aria-hidden="true" />
+              <span className={cn("text-center", !value.length && "@[20rem]:text-left")}>
+                <strong className="block text-sm font-medium">{busy ? "Uploading…" : single && value.length ? "Replace" : value.length ? "Add more" : single ? "Add a photo" : "Add photos"}</strong>
+                {!value.length && <span className="mt-0.5 block text-xs text-ink-4">{single ? "Click or drop it here." : "Click or drop them here. Several at once is fine."}</span>}
               </span>
             </span>
           </button>

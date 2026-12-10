@@ -21,7 +21,7 @@ export default function InstagramPosts({ posts = [], onChange }) {
       addLabel="Add a post"
       itemLabel={(it, i) => it.handle || `Post ${i + 1}`}
       render={(it, update) => (
-        <div className="grid gap-4 sm:grid-cols-[minmax(0,10rem)_minmax(0,1fr)]">
+        <div className="grid gap-4 sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)]">
           <ImageUploader single folder="products" value={it.photo ? [it.photo] : []} onChange={(photos) => update({ photo: photos[0] ?? null })} />
           <div className="grid content-start gap-4">
             <Field
