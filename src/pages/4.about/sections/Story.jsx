@@ -26,9 +26,13 @@ function Pic({ id, photo, alt, className, eager = false, drift = false, sizes = 
       <img className="absolute inset-0 h-full w-full object-cover" src={`/photos/${id}.jpg`} width="1024" height="1024" alt={alt} loading={eager ? "eager" : "lazy"} decoding="async" fetchPriority={eager ? "high" : undefined} />
     </picture>
   );
+  // The picture's own shape, for a frame that shows it whole (the story tiles on a phone).
+  // The shoot's fallbacks are square.
+  const ratio = photo?.width && photo?.height ? `${photo.width} / ${photo.height}` : "1 / 1";
   return (
-    <div className={cn("relative overflow-hidden bg-beige", className)}>
-      {drift ? <div data-drift className="absolute inset-x-0 -inset-y-[7%]">{img}</div> : img}
+    <div className={cn("relative overflow-hidden bg-beige", className)} style={{ "--ratio": ratio }}>
+      {/* The drift's extra height (and so its crop) only from a tablet up; a phone shows the picture whole. */}
+      {drift ? <div data-drift className="absolute inset-x-0 inset-y-0 md:-inset-y-[7%]">{img}</div> : img}
       <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true"><div className="grain" /></div>
     </div>
   );
@@ -96,6 +100,9 @@ export default function Story() {
           once: true,
           onEnter: (batch) => gsap.to(batch, { opacity: 1, y: 0, duration: 1.1, ease: "power3.out", stagger: 0.14 }),
         });
+      });
+      // The drift needs room to move, which crops the picture: tablet and up only.
+      mm.add("(min-width: 768px) and (prefers-reduced-motion: no-preference)", () => {
         gsap.utils.toArray("[data-drift]").forEach((d) => {
           gsap.fromTo(d, { yPercent: -5 }, { yPercent: 5, ease: "none", scrollTrigger: { trigger: d.parentElement, start: "top bottom", end: "bottom top", scrub: true } });
         });
@@ -145,7 +152,8 @@ export default function Story() {
                       drift
                       className={cn(
                         "w-full rounded-[1rem] md:rounded-[1.5rem]",
-                        wide ? "aspect-[4/3] md:aspect-[16/10]" : "aspect-[4/3] md:aspect-[4/5]",
+                        // A phone shows each picture whole, at its own shape; from a tablet up, the mosaic's frames.
+                        wide ? "aspect-(--ratio) md:aspect-[16/10]" : "aspect-(--ratio) md:aspect-[4/5]",
                         (fixed || tall) && (wide ? "lg:h-full lg:min-h-[22rem] lg:aspect-auto" : "lg:aspect-auto lg:h-full lg:min-h-[28rem]"),
                       )}
                     />
