@@ -165,7 +165,8 @@ export default function ImageUploader({ value = [], onChange, single = false, co
           </button>
         )}
       </div>
-      <input ref={input} type="file" accept="image/*" multiple={!single} className="hidden" onChange={(e) => add(e.target.files)} />
+      {/* .heic/.heif too: iPhone photos, which some pickers grey out under image/* alone */}
+      <input ref={input} type="file" accept="image/*,.heic,.heif" multiple={!single} className="hidden" onChange={(e) => add(e.target.files)} />
       {error && <p role="alert" className="mt-2 text-xs font-semibold text-warn">{error}</p>}
     </div>
   );

@@ -12,23 +12,19 @@ export const PHOTO_LADDER = [1200, 800, 400];
 // at 2000px is often over 5 MB. Anything but WebP is encoded again as JPEG.
 const encode = (canvas, type, quality) => new Promise((resolve) => canvas.toBlob(resolve, type, quality));
 
-/** Shrunk to `maxWidth`, as WebP where the browser can make it and JPEG where it can't (Safari). */
-export function resizePhoto(file, maxWidth) {
+// iPhone photos are HEIC/HEIF. Safari opens them; Chrome and Firefox don't, so there the
+// file is turned into a JPEG in the browser first. Chrome often gives these files no type,
+// hence the name check too.
+const isHeif = (file) => /^image\/hei[cf]/i.test(file.type) || /\.(heic|heif)$/i.test(file.name ?? "");
+
+/** An image element for a blob, once it has loaded. */
+function loadImage(blob) {
   return new Promise((resolve, reject) => {
     const img = new Image();
-    const url = URL.createObjectURL(file);
+    const url = URL.createObjectURL(blob);
     img.onload = () => {
       URL.revokeObjectURL(url);
-      const scale = Math.min(1, maxWidth / img.naturalWidth);
-      const width = Math.round(img.naturalWidth * scale);
-      const height = Math.round(img.naturalHeight * scale);
-      const canvas = document.createElement("canvas");
-      canvas.width = width;
-      canvas.height = height;
-      canvas.getContext("2d").drawImage(img, 0, 0, width, height);
-      encode(canvas, "image/webp", 0.82)
-        .then((webp) => (webp?.type === "image/webp" ? { blob: webp, ext: "webp" } : encode(canvas, "image/jpeg", 0.85).then((jpeg) => ({ blob: jpeg, ext: "jpg" }))))
-        .then(({ blob, ext }) => (blob ? resolve({ blob, width, height, ext }) : reject(new Error("Could not read that image"))), reject);
+      resolve(img);
     };
     img.onerror = () => {
       URL.revokeObjectURL(url);
@@ -36,6 +32,49 @@ export function resizePhoto(file, maxWidth) {
     };
     img.src = url;
   });
+}
+
+// One conversion per file, however many widths are made from it (resizeLadder).
+const converted = new WeakMap();
+
+/**
+ * The photo as this browser can draw it. A HEIC/HEIF the browser can't open is
+ * converted to JPEG; the converter (about 2.5 MB) is only fetched when one turns up.
+ */
+async function readable(file) {
+  try {
+    return await loadImage(file);
+  } catch (err) {
+    if (!isHeif(file)) throw err;
+    if (!converted.has(file)) {
+      converted.set(
+        file,
+        import("heic-to")
+          .then(({ heicTo }) => heicTo({ blob: file, type: "image/jpeg", quality: 0.92 }))
+          .catch(() => {
+            converted.delete(file);
+            throw new Error("That iPhone photo (HEIC) couldn't be converted. Try saving it as a JPEG and uploading that.");
+          }),
+      );
+    }
+    return loadImage(await converted.get(file));
+  }
+}
+
+/** Shrunk to `maxWidth`, as WebP where the browser can make it and JPEG where it can't (Safari). HEIC/HEIF is accepted too. */
+export async function resizePhoto(file, maxWidth) {
+  const img = await readable(file);
+  const scale = Math.min(1, maxWidth / img.naturalWidth);
+  const width = Math.round(img.naturalWidth * scale);
+  const height = Math.round(img.naturalHeight * scale);
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  canvas.getContext("2d").drawImage(img, 0, 0, width, height);
+  const webp = await encode(canvas, "image/webp", 0.82);
+  const { blob, ext } = webp?.type === "image/webp" ? { blob: webp, ext: "webp" } : { blob: await encode(canvas, "image/jpeg", 0.85), ext: "jpg" };
+  if (!blob) throw new Error("Could not read that image");
+  return { blob, width, height, ext };
 }
 
 /** Every rung of the ladder for one photo. */
