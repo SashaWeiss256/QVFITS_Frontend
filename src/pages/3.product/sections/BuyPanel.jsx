@@ -87,7 +87,7 @@ export default function BuyPanel({ product: p, onColor, initialColor }) {
       {sold && <p className="mt-5 border-l-2 border-brand-500 pl-4 text-[0.92rem] text-ink-2">Fully sold out right now. Ask us on WhatsApp whether it&apos;s coming back.</p>}
 
       {/* Choices */}
-      <div className="mt-8 space-y-7 border-t border-line pt-7">
+      <div className="mt-6 space-y-5 border-t border-line pt-5 sm:mt-8 sm:space-y-7 sm:pt-7">
         <ColorPicker colors={p.colors} chosen={color} onChoose={chooseColor} swatch={swatch} />
         <div ref={sizes}>
           <SizePicker product={shown} chosen={size} onChoose={pickSize} error={sizeError} />
@@ -95,7 +95,7 @@ export default function BuyPanel({ product: p, onColor, initialColor }) {
       </div>
 
       {/* Add to bag and save */}
-      <div className="mt-7 flex gap-3" ref={cta}>
+      <div className="mt-5 flex gap-3 sm:mt-7" ref={cta}>
         <button type="button" className="btn btn--primary btn--lg flex-1" disabled={sold} onClick={addToBag}>
           {sold ? "Sold out" : "Add to bag"}
         </button>
@@ -113,7 +113,7 @@ export default function BuyPanel({ product: p, onColor, initialColor }) {
       </div>
 
       {/* Details */}
-      <div className="mt-9">
+      <div className="mt-6 sm:mt-9">
         <Details product={p} />
       </div>
       <MobileAddBar product={p} size={size} sold={sold} onAdd={addToBag} watch={cta} />

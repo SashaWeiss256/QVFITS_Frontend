@@ -9,7 +9,7 @@ export default function ColorPicker({ colors, chosen, onChoose, swatch }) {
   return (
     <div>
       {/* Heading: the colour's name */}
-      <p className="mb-3 text-[0.88rem] text-ink-3">
+      <p className="mb-2 text-[0.88rem] text-ink-3 sm:mb-3">
         Colour <span className="ml-1 text-ink">{chosen}</span>
       </p>
       {/* Radio semantics expose the selected colour to assistive technology. */}

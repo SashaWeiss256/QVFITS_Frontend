@@ -16,12 +16,14 @@ export default function Details({ product }) {
   const tokens = shopTokens(s, money);
 
   // Product copy first; the shop-wide panel is added once settings load.
+  // "The details" only when there is something in it, so no empty panel opens.
+  const hasDetails = Boolean(product.details?.length || product.fabric);
   const items = [
-    {
+    hasDetails && {
       title: "The details",
       body: (
         <>
-          <ul>{product.details.map((d) => <li key={d}>{d}</li>)}</ul>
+          <ul>{(product.details ?? []).map((d) => <li key={d}>{d}</li>)}</ul>
           {product.fabric && <p className="mt-2.5">{product.fabric}</p>}
         </>
       ),
@@ -49,6 +51,6 @@ export default function Details({ product }) {
     });
   }
 
-  // "The details" opens by default.
-  return <Accordion items={items} defaultOpen={0} />;
+  // "The details" opens by default, when it is there.
+  return <Accordion items={items} defaultOpen={hasDetails ? 0 : -1} />;
 }

@@ -58,7 +58,7 @@ export default function SizePicker({ product, chosen, onChoose, error = false })
       </div>
 
       {/* Stock note: announced as the size changes */}
-      <p id="sizeNote" className={cn("mt-3 min-h-[1.4em] text-[0.85rem]", error || (n !== null && n <= low) ? "text-warn" : "text-success")} aria-live="polite">
+      <p id="sizeNote" className={cn("mt-3 min-h-[1.4em] text-[0.85rem] max-sm:empty:mt-0 max-sm:empty:min-h-0", error || (n !== null && n <= low) ? "text-warn" : "text-success")} aria-live="polite">
         {error ? "Choose your size to add it to your bag." : n === null ? "" : n === 0 ? `Sold out in ${chosen}` : n <= low ? `Only ${n} left in ${chosen}` : ""}
       </p>
     </div>
