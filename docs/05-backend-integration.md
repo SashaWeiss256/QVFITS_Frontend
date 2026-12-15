@@ -49,6 +49,24 @@ Shoppers choose "Stay signed in" (on by default). Admin sessions stay per tab an
 | `assistant` | fit assistant query over the live catalogue; logs each question (text and whether it was answered) | none | Vee's settings and the questions list |
 | `reports` | none | none | overview KPIs and the Reports page: sales, orders, products, codes, customers, stock, for any period |
 
+### Vee's AI mode (optional, not on the API)
+
+Vee answers from her rules (`services/assistant/vee`) unless the site has a Gemini key. With one, each message first goes to `POST /ai/vee`, which is a Netlify Function (`netlify/functions/vee.mjs`). In `npm run dev`, a Vite plugin in `vite.config.js` serves the same route. Both use the handler in `server/vee.js`.
+
+- **What the handler does:**
+  - reads the public catalogue, settings and offers from the live API, caching them for five minutes;
+  - asks Gemini for JSON: `reply`, `productIds`, `chips`, `handoff`, and an `outfit` action;
+  - drops any product id that doesn't exist.
+- **What the browser does** (`vee/ai.ts`): turns the result into the chat's usual blocks. For an outfit, the shop's own outfit builder adds the looks.
+- **Fallback to the rules:**
+  - if the call fails or takes over 10 s, the rules answer that message;
+  - a 503 (no key), a 404 or a non-JSON answer turns the AI off for the rest of the visit.
+  - Telling Vee her name always goes to the rules, so the name is still remembered on the device.
+- **Environment, on the server only, never with a `VITE_` prefix:**
+  - `GEMINI_API_KEY`: in Netlify, or `.env.local` for dev;
+  - `VEE_MODEL`: optional, defaults to `gemini-2.5-flash`.
+- **Hosts without Netlify Functions** (for example, Nginx) have no `/ai/vee`, so Vee stays on her rules.
+
 ## Home page document (pending on the API)
 
 The admin's **Home page** (Marketing) edits the hero slides, Shop by movement and Seen on you. It is one document, shaped like `src/data/home.json`, read and saved like the Offers document:
