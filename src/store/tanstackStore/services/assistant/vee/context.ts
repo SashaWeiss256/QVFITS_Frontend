@@ -33,6 +33,10 @@ export interface VeeSession {
   colors?: string[];
   /** She was just asked what she is dressing for, so her next message is the answer. */
   pendingOutfit?: boolean;
+  /** Vee just asked "how are you?", so "good" is her answer. */
+  askedHowAreYou?: boolean;
+  /** Her last real question (not small talk), typed into the WhatsApp link when she is stuck. */
+  lastQuestion?: string | null;
   /** The reply just before this one was an outfit, so a short "in black" refines it. */
   justOutfit?: boolean;
   /** The last outfit request, so "in black" or "cheaper" can refine it. */

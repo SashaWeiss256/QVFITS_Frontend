@@ -7,7 +7,7 @@ import { andList, cards, chips, link, sizeGapLine, stockLine, text, ugx, whatsap
 import { findBudget, findCategory, findColors, findMeasurements, findMovement, findProduct, findProducts, has, plain, says, words } from "./language";
 import { distinct, giftPicks, movementLook, startHere } from "./looks";
 import { askActivity, outfitReply, refinement, remember, setsReply } from "./outfitReply";
-import { say } from "./voice";
+import { casual, smallTalk } from "./smallTalk";
 import { search } from "./search";
 
 const FIT_LINE: Record<string, string> = { small: "runs a little small", large: "runs large", relaxed: "is cut relaxed", true: "is true to size" };
@@ -17,6 +17,7 @@ const NOT_NAMES = new Set([
   "looking", "interested", "searching", "trying", "wondering", "going", "hoping", "planning", "ready", "back", "curious", "confused", "new", "here", "just",
   "not", "so", "very", "from", "in", "after", "fine", "good", "okay", "ok", "great", "well", "tired", "size", "a", "an", "the", "buying", "shopping", "thinking",
   "pregnant", "petite", "tall", "short", "plus", "curvy", "slim", "big", "small", "medium", "large", "having", "getting", "still", "also", "sorry", "sure",
+  "alright", "blessed", "amazing", "perfect", "bored", "sad", "stressed", "exhausted", "sick", "unwell", "doing", "happy", "excited", "busy", "home", "done",
 ]);
 
 /** Every row of a piece the shop lists once per colour, so its colours can be named together. */
@@ -57,7 +58,8 @@ function aboutPiece(p: Product, t: string, ctx: VeeContext): Block[] {
  * It is not a language model, and never says it is.
  */
 export function reply(raw: string, ctx: VeeContext): Block[] {
-  const t = raw.toLowerCase().trim();
+  // "do u have sets", "hiii", "thx": chat-speak read as plain words.
+  const t = casual(raw);
   const { session, settings: s, products } = ctx;
   // What she says about herself is kept; a reply about money, sizes, delivery or a problem makes no jokes.
   const gaveSize = remember(t, ctx);
@@ -89,6 +91,19 @@ export function reply(raw: string, ctx: VeeContext): Block[] {
     return [text(`Hi ${session.name}, good to meet you. What are we finding: something to train in, to swim in, or to live in?`), chips("Something for the gym", "Show me sets", "Show me what's new", "Swimwear")];
   }
 
+  /* Small talk: how are you, are you a bot, lol, thanks, you're useless */
+  const chat = smallTalk(t, ctx, session.lastQuestion);
+  if (chat && "blocks" in chat) return chat.blocks;
+  if (chat) {
+    // "how are you, do you have sets?": a quick answer, then the question.
+    const rest = reply(chat.rest, ctx);
+    const first = rest.find((b) => b.type === "text");
+    if (first && first.type === "text") first.paras.unshift(chat.prefix);
+    else rest.unshift(text(chat.prefix));
+    return rest;
+  }
+  session.lastQuestion = raw.trim();
+
   /* People, greetings, thanks */
   if (has(t, ["human", "real person", "someone else", "talk to a person", "agent", "manager", "speak to", "customer care", "customer service"])) {
     return [text(`Of course${who(ctx)}. The team answers fastest on WhatsApp, or come and try things on at ${s.address}.`), team];
@@ -97,7 +112,7 @@ export function reply(raw: string, ctx: VeeContext): Block[] {
   if (greeting.test(t)) {
     const rest = t.replace(greeting, "").replace(/^(vee|there)\b[\s,!.]*/, "").trim();
     // "Hi, do you have pink sets?" is a question with a hello in front: answer the question.
-    if (!rest || /^(how are you|how r u|hw r u)\b/.test(rest)) {
+    if (!rest) {
       if (!session.name) {
         session.awaitingName = true;
         return [text("Hey! I'm Vee. I know every piece in the studio and how each one fits. What should I call you?"), chips("Something for the gym", "Show me what's new", "What size am I?")];
@@ -106,15 +121,14 @@ export function reply(raw: string, ctx: VeeContext): Block[] {
     }
     return reply(rest, ctx);
   }
-  if (has(t, ["thank", "thanks", "thx", "appreciate"]) && t.split(/\s+/).length <= 6) return [text(say(ctx, "thanks"))];
   if (/^(help|help me|menu|options|what can you do|what do you do|who are you|how does this work)\b[\s?!.]*$/.test(t)) {
     return [
       text(`I'm Vee, the QVFITS stylist${who(ctx)}. I can find pieces by activity, colour or budget, tell you what's in stock in your size, work out your size from your measurements, and put whole outfits together.`, "Anything about an order, the team handles on WhatsApp."),
       chips("Something for the gym", "Show me what's new", "What size am I?", "Build me an outfit"),
     ];
   }
-  if (/^(ok|okay|cool|nice|great|perfect|alright|sure|yes|yeah|yep|no|nope|bye|goodbye)\b[\s!.]*$/.test(t)) {
-    return [text(/^(bye|goodbye)/.test(t) ? `Bye${who(ctx)}! Come back any time.` : `Anything else I can find for you${who(ctx)}?`), chips("Something for the gym", "Show me what's new", "What's on sale?", "Build me an outfit")];
+  if (/^(ok|okay|cool|nice|great|perfect|alright|sure|yes|yeah|yep|no|nope)\b[\s!.]*$/.test(t)) {
+    return [text(`Anything else I can find for you${who(ctx)}?`), chips("Something for the gym", "Show me what's new", "What's on sale?", "Build me an outfit")];
   }
 
   /* The shop: where, when, how to reach us */
