@@ -11,6 +11,10 @@ export interface VeeContext {
   chart: SizeRow[];
   looks: Look[];
   movements: { id: string; name: string }[];
+  /** The shop's categories, so Vee only ever talks about real ones. */
+  categories: { id: string; name: string; slug?: string }[];
+  /** Whether the sale is switched on (Offers). */
+  sale?: { live: boolean; percentUpTo?: number } | null;
   swatches: string[];
   /** Every colour with its hex, for the colour engine. */
   palette: Swatch[];
@@ -29,6 +33,8 @@ export interface VeeSession {
   colors?: string[];
   /** She was just asked what she is dressing for, so her next message is the answer. */
   pendingOutfit?: boolean;
+  /** The reply just before this one was an outfit, so a short "in black" refines it. */
+  justOutfit?: boolean;
   /** The last outfit request, so "in black" or "cheaper" can refine it. */
   lastAsk?: { subjectId?: string | null; movement?: string | null; budget?: number | null; colors?: string[]; prefer?: Mood | null; total?: number } | null;
   /** The last reply made a joke, so the next one doesn't. */

@@ -4,9 +4,11 @@ import { listLooks } from "../catalog/collectionsApi";
 import { listProducts } from "../catalog/productsApi";
 import { getSizeChart } from "../catalog/sizeChartApi";
 import { getSettings } from "../content/settingsApi";
+import { getOffers } from "../marketing/offersApi";
 import type { VeeSession } from "./vee/context";
 import type { Block } from "./vee/helpers";
 import { buildOutfits } from "./vee/outfit";
+import { setVocabulary } from "./vee/language";
 import { reply } from "./vee/reply";
 import { logQuestion } from "./veeQuestionsApi";
 
@@ -59,7 +61,19 @@ export function forgetMe() {
 
 // Everything Vee reads, gathered fresh so it always sees live stock.
 async function context() {
-  const [products, settings, chart, looks, facets] = await Promise.all([listProducts(), getSettings(), getSizeChart(), listLooks(), getFacets()]);
+  const [products, settings, chart, looks, facets, offers] = await Promise.all([
+    listProducts(),
+    getSettings(),
+    getSizeChart(),
+    listLooks(),
+    getFacets(),
+    // The sale is a nice to have: Vee still answers without it.
+    getOffers().catch(() => null),
+  ]);
+  const categories = facets.categoryList.map(({ id, name, slug }) => ({ id, name, slug }));
+  const palette = facets.colors.map((c) => ({ id: c.id, name: c.name, hex: c.swatch }));
+  // Vee reads every message against the live shop's own words.
+  setVocabulary({ categories, palette, products });
   return {
     products,
     settings,
@@ -68,7 +82,9 @@ async function context() {
     // Vee talks about what you train in: the terms of the Movement group.
     movements: facets.terms.filter((t) => t.groupId === "movement").map(({ id, name }) => ({ id, name })),
     swatches: facets.colors.map((c) => c.name),
-    palette: facets.colors.map((c) => ({ id: c.id, name: c.name, hex: c.swatch })),
+    palette,
+    categories,
+    sale: offers?.sale ?? null,
     session,
   };
 }
