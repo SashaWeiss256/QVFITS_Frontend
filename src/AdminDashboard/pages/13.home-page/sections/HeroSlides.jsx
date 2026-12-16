@@ -32,9 +32,9 @@ export default function HeroSlides({ slides, onChange }) {
               <ImageUploader
                 single
                 folder="content"
-                // Kept big and fine: it fills a laptop screen, where 2000 px looked soft.
-                maxWidth={3200}
-                quality={0.92}
+                // Kept big and near lossless: it fills every screen up to 4K, where 2000 px looked soft.
+                maxWidth={3840}
+                quality={0.95}
                 shape="landscape"
                 label="Picture"
                 value={s.photo ? [s.photo] : []}

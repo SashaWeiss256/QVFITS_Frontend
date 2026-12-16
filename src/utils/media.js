@@ -16,7 +16,7 @@ const isImageKit = (url) => /^https:\/\/ik\.imagekit\.io\//.test(url);
  *   themselves, so no <source>.
  */
 // Bigger sizes ImageKit can cut for a full-screen picture, beyond the API's usual ladder.
-const LARGE = [2400, 2800, 3200];
+const LARGE = [2400, 2800, 3200, 3840];
 
 export function photoSources(photo, { wide = false, quality = 70 } = {}) {
   // A card is half the screen on a phone and about 300px on a desktop; a
