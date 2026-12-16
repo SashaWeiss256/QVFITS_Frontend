@@ -196,7 +196,7 @@ function Slideshow({ slides }) {
  * rest of the screen so the frame stays full without a second person in it.
  */
 function Visual({ slide, eager }) {
-  const src = slide.photo ? photoSources(slide.photo, { wide: true }) : null;
+  const src = slide.photo ? photoSources(slide.photo, { wide: true, quality: 85 }) : null;
   if (!src) return <div className="h-full w-full bg-sand-100" />;
   // A single landscape shoot (not a triptych): the picture fills the screen. The model stands on the right, so on a
   // tall or narrow screen the crop is anchored to her (`focus`, % from the left) rather than the middle.

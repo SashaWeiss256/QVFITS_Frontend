@@ -20,6 +20,7 @@ const MAX_ORIGINAL_MB = 20;
  *   folder: what the photos are for ("products", "categories" or "content",
  *   the home page and offers), which decides the permission the upload needs.
  *   maxWidth: how wide the photo is kept (1200; a full-screen hero needs more).
+ *   quality: how finely it is saved, 0 to 1 (0.82; a full-screen hero needs more).
  *   shape: how a photo's card is cut, "portrait" (3:4, as products show) or
  *   "landscape" (16:10, for a wide hero picture).
  *   colors: [{ id, name, hex }] to tag a photo to a colourway; `productColors`
@@ -27,7 +28,7 @@ const MAX_ORIGINAL_MB = 20;
  *   of those, so until some are chosen the cards ask for that first, with
  *   `onChooseColours` taking the person to where they are chosen.
  */
-export default function ImageUploader({ value = [], onChange, single = false, colors, productColors, onChooseColours, label = null, folder = "products", maxWidth = 1200, shape = "portrait" }) {
+export default function ImageUploader({ value = [], onChange, single = false, colors, productColors, onChooseColours, label = null, folder = "products", maxWidth = 1200, quality, shape = "portrait" }) {
   const input = useRef(null);
   const upload = useUploadPhoto();
   const [busy, setBusy] = useState(false);
@@ -42,7 +43,7 @@ export default function ImageUploader({ value = [], onChange, single = false, co
     try {
       for (const file of [...files].slice(0, single ? 1 : 8)) {
         if (file.size > MAX_ORIGINAL_MB * 1024 * 1024) throw new Error(`That photo is over ${MAX_ORIGINAL_MB} MB. Pick a smaller one.`);
-        const { blob, ext } = await resizePhoto(file, maxWidth);
+        const { blob, ext } = await resizePhoto(file, maxWidth, quality);
         added.push(await upload.mutateAsync({ file: blob, folder, fileName: `photo.${ext}` }));
       }
     } catch (err) {

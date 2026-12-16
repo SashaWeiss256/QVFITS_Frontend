@@ -15,7 +15,10 @@ const isImageKit = (url) => /^https:\/\/ik\.imagekit\.io\//.test(url);
  *   placeholders. Both crop and resize on request and pick WebP or AVIF
  *   themselves, so no <source>.
  */
-export function photoSources(photo, { wide = false } = {}) {
+// Bigger sizes ImageKit can cut for a full-screen picture, beyond the API's usual ladder.
+const LARGE = [2400, 2800, 3200];
+
+export function photoSources(photo, { wide = false, quality = 70 } = {}) {
   // A card is half the screen on a phone and about 300px on a desktop; a
   // wide image is the content column, capped at 1200.
   const sizes = wide ? "(max-width: 1240px) 100vw, 1200px" : "(max-width: 700px) 50vw, (max-width: 1500px) 300px, 360px";
@@ -30,11 +33,12 @@ export function photoSources(photo, { wide = false } = {}) {
     const ratio = photo.height / photo.width;
     // Uploads live on ImageKit (`tr=`, smart crop, WebP or AVIF as the browser allows); older photos on Unsplash.
     const at = isImageKit(photo.url)
-      ? (w) => `${photo.url}?tr=w-${w},h-${Math.round(w * ratio)},fo-auto,f-auto,q-70`
-      : (w) => `${photo.url}?w=${w}&h=${Math.round(w * ratio)}&fit=crop&crop=faces,entropy&auto=format&q=70`;
+      ? (w) => `${photo.url}?tr=w-${w},h-${Math.round(w * ratio)},fo-auto,f-auto,q-${quality}`
+      : (w) => `${photo.url}?w=${w}&h=${Math.round(w * ratio)}&fit=crop&crop=faces,entropy&auto=format&q=${quality}`;
     return {
       remote: true,
-      srcSet: photo.widths.map((w) => `${at(w)} ${w}w`).join(", "),
+      // ImageKit resizes on request, so a large photo can offer sizes past the stored ladder (never past its real width).
+      srcSet: [...photo.widths, ...(isImageKit(photo.url) ? LARGE.filter((w) => w > Math.max(...photo.widths) && w <= photo.width) : [])].map((w) => `${at(w)} ${w}w`).join(", "),
       sizes,
       src: at(800),
       width: photo.width,

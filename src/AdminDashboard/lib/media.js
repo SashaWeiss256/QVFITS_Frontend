@@ -61,8 +61,11 @@ async function readable(file) {
   }
 }
 
-/** Shrunk to `maxWidth`, as WebP where the browser can make it and JPEG where it can't (Safari). HEIC/HEIF is accepted too. */
-export async function resizePhoto(file, maxWidth) {
+/**
+ * Shrunk to `maxWidth`, as WebP where the browser can make it and JPEG where it can't (Safari). HEIC/HEIF is accepted too.
+ * `quality` (0 to 1) is for WebP; a full-screen hero passes more than the default.
+ */
+export async function resizePhoto(file, maxWidth, quality = 0.82) {
   const img = await readable(file);
   const scale = Math.min(1, maxWidth / img.naturalWidth);
   const width = Math.round(img.naturalWidth * scale);
@@ -71,8 +74,8 @@ export async function resizePhoto(file, maxWidth) {
   canvas.width = width;
   canvas.height = height;
   canvas.getContext("2d").drawImage(img, 0, 0, width, height);
-  const webp = await encode(canvas, "image/webp", 0.82);
-  const { blob, ext } = webp?.type === "image/webp" ? { blob: webp, ext: "webp" } : { blob: await encode(canvas, "image/jpeg", 0.85), ext: "jpg" };
+  const webp = await encode(canvas, "image/webp", quality);
+  const { blob, ext } = webp?.type === "image/webp" ? { blob: webp, ext: "webp" } : { blob: await encode(canvas, "image/jpeg", Math.min(0.95, quality + 0.03)), ext: "jpg" };
   if (!blob) throw new Error("Could not read that image");
   return { blob, width, height, ext };
 }
