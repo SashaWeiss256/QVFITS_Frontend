@@ -1,7 +1,7 @@
 /* Filter Drawer */
 import FilterChips from "@/components/ui/FilterChips";
 import FilterSheet, { FilterSection } from "@/components/ui/FilterSheet";
-import { LABELS } from "@/utils/shopTargets";
+import { categoriesOf, LABELS } from "@/utils/shopTargets";
 import { optionCount } from "../filterProducts";
 import PriceRange from "./PriceRange";
 import { t } from "@/i18n/translate";
@@ -23,7 +23,7 @@ export default function FilterDrawer({ open, onClose, filters, products, kits, f
   const groupsShown = (facets?.groups ?? []).filter((g) => g.inFilters && g.active !== false);
 
   // Only what is in the shop right now, in the admin's order.
-  const inShop = new Set(products.map((p) => p.categoryId));
+  const inShop = new Set(products.flatMap(categoriesOf));
   const onRail = new Set(products.flatMap((p) => Object.keys(p.stock)));
   const usedColors = new Set(products.flatMap((p) => p.colors));
 

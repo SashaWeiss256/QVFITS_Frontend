@@ -62,6 +62,9 @@ export function slugify(name) {
 
 export const isShopTarget = (t) => Boolean(t) && !t.product && !t.page;
 
+/** Every category a piece sits in, main first. Products from before categoryIds have only categoryId. */
+export const categoriesOf = (p) => [...new Set([p?.categoryId, ...(p?.categoryIds ?? [])])].filter(Boolean);
+
 /** Term ids bucketed by their group, in the groups' order. Unknown terms share one bucket. */
 function byGroup(termIds = [], lookup = {}) {
   const buckets = new Map();
@@ -76,7 +79,7 @@ function byGroup(termIds = [], lookup = {}) {
 /** Whether a product belongs to a shop target. `sale` is the live sale settings. */
 export function matchesTarget(product, target = {}, { sale, lookup } = {}) {
   if (!product || !isShopTarget(target)) return false;
-  if (target.categories?.length && !target.categories.includes(product.categoryId)) return false;
+  if (target.categories?.length && !categoriesOf(product).some((id) => target.categories.includes(id))) return false;
   for (const [, ids] of byGroup(target.terms, lookup)) {
     if (!ids.some((id) => product.termIds?.includes(id))) return false;
   }

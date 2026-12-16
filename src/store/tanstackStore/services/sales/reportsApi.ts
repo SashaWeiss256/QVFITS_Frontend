@@ -195,6 +195,7 @@ export async function getReports(range: ReportRange, { signal }: RequestOptions 
 
     const low = settings.lowStockAt;
     const stock = categories.map((c) => {
+      // By main category, so each piece's units are counted once and the rows add up to the total.
       const pieces = products.filter((p) => p.categoryId === c.id && p.status !== "archived");
       const variants = pieces.flatMap((p) => p.variants.map((v) => ({ ...v, price: p.price })));
       return {

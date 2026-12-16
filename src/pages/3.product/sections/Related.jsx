@@ -2,9 +2,10 @@
 import ProductGrid from "@/components/storefront/ProductGrid";
 import { useProducts } from "@/store/tanstackStore/queries/site";
 import { anyInStock } from "@/utils/stockLevel";
+import { categoriesOf } from "@/utils/shopTargets";
 import { t } from "@/i18n/translate";
 
-// Shares an activity, prefers a different category so it reads as a kit
+// Shares an activity, prefers a piece from other categories so it reads as a kit
 // rather than a duplicate, and a shared colour breaks ties. In stock only.
 export default function Related({ product }) {
   const { data: products = [] } = useProducts();
@@ -14,7 +15,7 @@ export default function Related({ product }) {
       p,
       score:
         p.termIds.filter((t) => product.termIds.includes(t)).length * 2 +
-        (p.category !== product.category ? 2 : 0) +
+        (!categoriesOf(p).some((id) => categoriesOf(product).includes(id)) ? 2 : 0) +
         (p.colors.some((c) => product.colors.includes(c)) ? 1 : 0),
     }))
     // A score of 0 means nothing in common, so leave it out rather than pad the row.

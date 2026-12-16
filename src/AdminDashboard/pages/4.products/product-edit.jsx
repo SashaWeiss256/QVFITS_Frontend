@@ -18,13 +18,14 @@ import TagInput from "@/AdminDashboard/components/TagInput";
 import Toggle from "@/AdminDashboard/components/Toggle";
 import { useDraft } from "@/AdminDashboard/lib/useDraft";
 import { isInstagramUrl } from "@/utils/instagram";
+import { categoriesOf } from "@/utils/shopTargets";
 import VariantMatrix from "./sections/VariantMatrix";
 import InstagramPosts from "./sections/InstagramPosts";
 import ColorListing from "./sections/ColorListing";
 
 const BLANK = {
   name: "", slug: "", status: "draft", type: "piece", kitItems: [], isNew: true, pinnedBestseller: false,
-  categoryId: "", price: 0, compareAtPrice: null, salePercent: null,
+  categoryId: "", categoryIds: [], price: 0, compareAtPrice: null, salePercent: null,
   colorIds: [], termIds: [], blurb: "", details: [], fit: "true", fitNote: "", fabric: "", care: "",
   variants: [], photos: [], seo: { title: "", description: "" },
 };
@@ -47,7 +48,7 @@ function problems(p) {
     if (p.kitItems.length < 2) out.kitItems = "A kit needs at least two pieces";
     return out;
   }
-  if (!p.categoryId) out.categoryId = "Pick a category";
+  if (!categoriesOf(p).length) out.categoryId = "Pick a category";
   if (publishing && !p.variants.length) out.variants = "Pick at least one colour and size before publishing";
   else if (publishing && !p.variants.some((v) => v.stock > 0)) out.variants = "Add stock in at least one size before publishing";
   return out;
@@ -57,7 +58,7 @@ function problems(p) {
 function leavingData(p) {
   const data = { ...p, photos: p.photos.filter((ph) => !ph.url || ph.url.startsWith("https://")) };
   delete data.sizes;
-  if (p.type === "kit") Object.assign(data, { variants: [], colorIds: [], termIds: [], categoryId: "" });
+  if (p.type === "kit") Object.assign(data, { variants: [], colorIds: [], termIds: [], categoryId: "", categoryIds: [] });
   return data;
 }
 
@@ -92,6 +93,10 @@ function Editor({ existing, products }) {
   const [moreOpen, setMoreOpen] = useState(Boolean(existing));
   // Each change builds on the latest draft, so several in one click don't overwrite each other.
   const patch = (obj) => set((draft) => ({ ...draft, ...(typeof obj === "function" ? obj(draft) : obj) }));
+  // The categories picked, main first. The main one stays main while it is picked; otherwise the first picked takes over.
+  const picked = categoriesOf(p);
+  const pickCategories = (ids, main = ids.includes(p.categoryId) ? p.categoryId : ids[0]) =>
+    patch({ categoryId: main ?? "", categoryIds: main ? [main, ...ids.filter((x) => x !== main)] : [] });
 
   // Leaving the page (another admin page, back, refresh or closing the tab) saves what is on it:
   // a new product, once it has a name, as a draft; an existing one, its unsaved changes.
@@ -133,7 +138,7 @@ function Editor({ existing, products }) {
     // `sizes` only tracks the picker; the variants are what is saved. A kit has no variants of its own.
     const data = { ...p };
     delete data.sizes;
-    if (isKit) Object.assign(data, { variants: [], colorIds: [], termIds: [], categoryId: "" });
+    if (isKit) Object.assign(data, { variants: [], colorIds: [], termIds: [], categoryId: "", categoryIds: [] });
     if (existing) commit(await products.update(existing.id, data));
     else {
       settled.current = true;
@@ -260,16 +265,27 @@ function Editor({ existing, products }) {
 
           {!isKit && <Panel title="Organisation">
             <div className="grid gap-5">
-              {/* Category is one choice (a piece sits in one), the rest are several; all are chips, so the panel reads the same. */}
+              {/* A piece can sit in several categories (a set in Sets and Gym); the main one names it on its card. */}
               <ChipGroup
-                legend="Category"
-                single
-                items={categories.items.filter((c) => c.active || c.id === p.categoryId)}
-                isOn={(c) => p.categoryId === c.id}
-                onPick={(c) => patch({ categoryId: c.id })}
+                legend="Categories"
+                items={categories.items.filter((c) => c.active || picked.includes(c.id))}
+                isOn={(c) => picked.includes(c.id)}
+                onPick={(c) => pickCategories(picked.includes(c.id) ? picked.filter((x) => x !== c.id) : [...picked, c.id])}
                 error={errors.categoryId}
                 errorId="category-error"
               />
+              {picked.length > 1 && (
+                <div className="-mt-2">
+                  <ChipGroup
+                    legend="Main category"
+                    single
+                    items={categories.items.filter((c) => picked.includes(c.id))}
+                    isOn={(c) => p.categoryId === c.id}
+                    onPick={(c) => pickCategories(picked, c.id)}
+                  />
+                  <p className="m-0 mt-1.5 text-xs text-ink-3">Names the piece on its card and in its breadcrumb. It shows under every category picked.</p>
+                </div>
+              )}
               {/* Every other group takes several terms; each folds behind "+N more" when long. */}
               {tagGroups.map((g) => (
                 <ChipGroup

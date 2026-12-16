@@ -26,6 +26,7 @@ import DataTable from "@/AdminDashboard/components/DataTable";
 import PageHeader from "@/AdminDashboard/components/PageHeader";
 import Toggle from "@/AdminDashboard/components/Toggle";
 import Panel from "@/AdminDashboard/components/Panel";
+import { categoriesOf } from "@/utils/shopTargets";
 import SetupChecklist from "./SetupChecklist";
 
 // Units on the shelf: every colour and size of a piece added together.
@@ -94,7 +95,13 @@ export default function ProductList() {
         </div>
       ),
     },
-    { key: "category", label: "Category", sort: (p) => p.category },
+    {
+      key: "category",
+      label: "Category",
+      sort: (p) => p.category,
+      // The main category, and how many more it sits in.
+      render: (p) => (p.categoryNames?.length > 1 ? <span title={p.categoryNames.join(", ")}>{p.category} <span className="text-ink-3">+{p.categoryNames.length - 1}</span></span> : p.category),
+    },
     { key: "status", label: "Status", render: (p) => <StatusChip status={p.status} /> },
     {
       key: "inShop",
@@ -147,7 +154,7 @@ export default function ProductList() {
   const filters = [
     { id: "type", label: "Type", options: TYPE, test: (p, v) => p.type === v },
     { id: "status", label: "Status", options: STATUS, test: (p, v) => p.status === v },
-    { id: "category", label: "Category", options: categories.items.map((c) => ({ value: c.id, label: c.name })), test: (p, v) => p.categoryId === v },
+    { id: "category", label: "Category", options: categories.items.map((c) => ({ value: c.id, label: c.name })), test: (p, v) => categoriesOf(p).includes(v) },
     ...groups.map((g) => ({
       id: `g-${g.id}`,
       label: g.name,
@@ -194,7 +201,7 @@ export default function ProductList() {
           rows={products.items}
           loading={products.isLoading}
           columns={columns}
-          search={(p) => [p.name, p.category, ...p.colors, ...p.variants.map((v) => v.sku)].join(" ")}
+          search={(p) => [p.name, ...(p.categoryNames ?? [p.category]), ...p.colors, ...p.variants.map((v) => v.sku)].join(" ")}
           searchLabel="Search name, colour or SKU"
           filters={filters}
           onRowClick={(p) => navigate(`/admin/products/${p.id}`)}
@@ -210,6 +217,16 @@ export default function ProductList() {
                   <option value="not-new">No longer new</option>
                   <option value="pin">Pin to Best sellers</option>
                   <option value="unpin">Unpin from Best sellers</option>
+                </select>
+                {/* Kits have no category, so these change the pieces picked and skip kits. */}
+                <select className="select min-h-9 py-1 text-xs" aria-label="Categories" value="" onChange={(e) => e.target.value && bulk(JSON.parse(e.target.value))(ids, clear)}>
+                  <option value="">Categories…</option>
+                  <optgroup label="Add to">
+                    {categories.items.filter((c) => c.active).map((c) => <option key={c.id} value={JSON.stringify({ addCategoryId: c.id })}>{c.name}</option>)}
+                  </optgroup>
+                  <optgroup label="Take out of">
+                    {categories.items.map((c) => <option key={c.id} value={JSON.stringify({ removeCategoryId: c.id })}>{c.name}</option>)}
+                  </optgroup>
                 </select>
                 <select className="select min-h-9 py-1 text-xs" aria-label="Set sale" value="" onChange={(e) => e.target.value && bulk({ salePercent: Number(e.target.value) || null })(ids, clear)}>
                   <option value="">Sale…</option>
@@ -232,6 +249,7 @@ export default function ProductList() {
             name: p.name,
             type: p.type,
             category: p.category,
+            otherCategories: (p.categoryNames ?? []).slice(1).join(", "),
             status: p.status,
             price: p.price,
             salePercent: p.salePercent ?? "",

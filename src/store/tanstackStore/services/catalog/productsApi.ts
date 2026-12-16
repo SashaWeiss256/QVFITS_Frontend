@@ -109,8 +109,11 @@ export async function removeProduct(id: Id) {
   logActivity({ module: "products", action: "delete", entityId: id, summary: `Deleted product ${id}` });
 }
 
-/** One change applied to many products: publish, archive, badge, sale, category. */
-export async function bulkUpdateProducts(ids: Id[], patch: Partial<ProductRecord>) {
+/** What a bulk action may change; addCategoryId and removeCategoryId add pieces to, or take them out of, one category. */
+export type BulkProductPatch = Partial<ProductRecord> & { addCategoryId?: Id; removeCategoryId?: Id };
+
+/** One change applied to many products: publish, archive, badge, sale, categories. */
+export async function bulkUpdateProducts(ids: Id[], patch: BulkProductPatch) {
   const count = await http.post<number>(`${A.products}/bulk-update`, { ids, patch }, ADMIN);
   logActivity({ module: "products", action: "update", summary: `Updated ${count} products at once` });
   return count;
