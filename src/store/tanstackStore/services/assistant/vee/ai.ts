@@ -23,7 +23,7 @@ interface AiReply {
   outfit: { productId: string | null; movement: string | null; colors: string[]; budget: number | null } | null;
 }
 
-const TIMEOUT = 10_000;
+const TIMEOUT = 15_000;
 // No key on the site, or no function deployed: stop asking for the rest of the visit.
 let off = false;
 

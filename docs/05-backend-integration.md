@@ -59,7 +59,7 @@ Vee answers from her rules (`services/assistant/vee`) unless the site has a Gemi
   - drops any product id that doesn't exist.
 - **What the browser does** (`vee/ai.ts`): turns the result into the chat's usual blocks. For an outfit, the shop's own outfit builder adds the looks.
 - **Fallback to the rules:**
-  - if the call fails or takes over 10 s, the rules answer that message;
+  - if the call fails or takes over 15 s, the rules answer that message;
   - a 503 (no key), a 404 or a non-JSON answer turns the AI off for the rest of the visit.
   - Telling Vee her name always goes to the rules, so the name is still remembered on the device.
 - **Environment, on the server only, never with a `VITE_` prefix:**
