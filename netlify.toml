@@ -4,7 +4,7 @@
 #
 # Vee's optional AI replies (netlify/functions/vee.mjs at /ai/vee): set
 # GEMINI_API_KEY (from aistudio.google.com, "Get API key"; never with a VITE_
-# prefix) and redeploy. Optional: VEE_MODEL (default gemini-2.5-flash). Without
+# prefix) and redeploy. Optional: VEE_MODEL (default gemini-3.5-flash-lite). Without
 # the key Vee answers from her own rules.
 [build]
   command = "npm run build"

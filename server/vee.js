@@ -7,7 +7,7 @@ import { GoogleGenAI } from "@google/genai";
 // the Gemini key stays on the server and never reaches the browser bundle.
 // Without GEMINI_API_KEY it answers 503 and the chat uses Vee's own rules.
 
-const MODEL = process.env.VEE_MODEL || "gemini-2.5-flash";
+const MODEL = process.env.VEE_MODEL || "gemini-3.5-flash-lite";
 const API = (process.env.VEE_API_BASE || "https://api.qvfits.com").replace(/\/+$/, "") + "/api/v1";
 const MAX_MESSAGE = 600;
 const MAX_HISTORY = 20; // the last 10 exchanges
@@ -163,7 +163,7 @@ export async function handleVeeRequest(body, apiKey) {
         systemInstruction: `${RULES}\n\n${live.text}`,
         responseMimeType: "application/json",
         responseJsonSchema: SCHEMA,
-        // Chat needs speed more than deep thought; only 2.5 Flash takes a zero budget.
+        // Chat needs speed more than deep thought: 2.5 Flash (if VEE_MODEL picks it) takes a zero budget; Flash Lite is quick as it is.
         ...(MODEL.includes("2.5-flash") ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
       },
     });

@@ -64,7 +64,7 @@ Vee answers from her rules (`services/assistant/vee`) unless the site has a Gemi
   - Telling Vee her name always goes to the rules, so the name is still remembered on the device.
 - **Environment, on the server only, never with a `VITE_` prefix:**
   - `GEMINI_API_KEY`: in Netlify, or `.env.local` for dev;
-  - `VEE_MODEL`: optional, defaults to `gemini-2.5-flash`.
+  - `VEE_MODEL`: optional, defaults to `gemini-3.5-flash-lite` (Google retired `gemini-2.5-flash` for new keys).
 - **Hosts without Netlify Functions** (for example, Nginx) have no `/ai/vee`, so Vee stays on her rules.
 
 ## Home page document (pending on the API)
