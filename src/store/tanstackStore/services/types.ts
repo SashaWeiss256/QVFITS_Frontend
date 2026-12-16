@@ -47,7 +47,7 @@ export interface SizeOption {
 /**
  * One "Shop by" group on the storefront: Category, Movement, Edits, or one the
  * admin adds (Fit, Support). The kind decides what its items are:
- *   category  the categories table; a product has exactly one (categoryId)
+ *   category  the categories table; a piece sits in one or more (categoryIds), one of them its main (categoryId)
  *   tags      terms that products carry any number of (termIds)
  *   edits     terms that are curated views (New in, Size guide), each a target
  */
@@ -176,7 +176,10 @@ export interface ProductRecord {
   slugLocked?: boolean;
   name: string;
   status: ProductStatus;
+  /** The main category: it names the piece on its card and in its breadcrumb. Always first in categoryIds. */
   categoryId: Id;
+  /** Every category the piece sits in (a set in both Sets and Gym), the main one first. Empty for a kit. */
+  categoryIds: Id[];
   price: number;
   compareAtPrice?: number | null;
   salePercent?: number | null;
@@ -232,7 +235,10 @@ export interface Product extends ProductRecord {
   unitsSold: number;
   /** The card label: Bestseller, then New, then none. */
   badge: Badge | null;
+  /** The main category's name. */
   category: string;
+  /** The names of every category it sits in, main first. */
+  categoryNames: string[];
   /** The category's URL part, for /shop/:slug links. */
   categorySlug: string;
   colors: string[];

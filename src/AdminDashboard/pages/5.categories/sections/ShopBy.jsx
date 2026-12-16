@@ -15,7 +15,7 @@ import {
   useCollection,
   useReassignCategory,
 } from "@/store/tanstackStore/queries/admin";
-import { targetHref } from "@/utils/shopTargets";
+import { categoriesOf, targetHref } from "@/utils/shopTargets";
 import PageHeader from "@/AdminDashboard/components/PageHeader";
 import GroupCard from "./GroupCard";
 import GroupDialog from "./GroupDialog";
@@ -50,7 +50,7 @@ export default function ShopBy() {
   const tableOf = (g) => (g.kind === "category" ? categories : terms);
   const itemsOf = (g) => (g.kind === "category" ? categories.items : terms.items.filter((t) => t.groupId === g.id));
   const countOf = (g, x) =>
-    g.kind === "category" ? products.items.filter((p) => p.categoryId === x.id).length
+    g.kind === "category" ? products.items.filter((p) => categoriesOf(p).includes(x.id)).length
       : g.kind === "tags" ? products.items.filter((p) => p.termIds.includes(x.id)).length
         : null;
   const pathOf = (g, x) =>

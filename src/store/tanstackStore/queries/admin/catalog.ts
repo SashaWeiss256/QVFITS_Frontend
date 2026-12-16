@@ -31,6 +31,7 @@ import {
   type UploadFolder,
   type StockReason,
   listStockMovements,
+  type BulkProductPatch,
 } from "../../services/catalog/productsApi";
 import { reviewsCrud } from "../../services/catalog/reviewsApi";
 import { getSizeChart, saveSizeChart } from "../../services/catalog/sizeChartApi";
@@ -58,7 +59,7 @@ export const productsResource: CollectionResource<Product, NewRow<ProductRecord>
 const productWrite = { invalidates: [productQueries.all(), ...SITE] };
 
 export const useBulkUpdateProducts = () =>
-  useMutation({ mutationFn: ({ ids, patch }: { ids: Id[]; patch: Partial<ProductRecord> }) => bulkUpdateProducts(ids, patch), meta: { ...productWrite, success: "Products updated" } });
+  useMutation({ mutationFn: ({ ids, patch }: { ids: Id[]; patch: BulkProductPatch }) => bulkUpdateProducts(ids, patch), meta: { ...productWrite, success: "Products updated" } });
 export const useBulkRemoveProducts = () =>
   useMutation({ mutationFn: (ids: Id[]) => bulkRemoveProducts(ids), meta: { ...productWrite, success: "Products deleted" } });
 /**
