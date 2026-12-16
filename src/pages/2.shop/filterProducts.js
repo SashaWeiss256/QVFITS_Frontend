@@ -1,6 +1,6 @@
 /* Filter And Sort (from Quivogue shop.html filtered()) */
 import { matchesSearch } from "@/utils/search";
-import { matchesTarget } from "@/utils/shopTargets";
+import { categoriesOf, matchesTarget } from "@/utils/shopTargets";
 import { anyInStock, inStock, productSizes, saleOf } from "@/utils/stockLevel";
 
 // Featured: kits first when asked for, then pinned and best selling, then
@@ -49,7 +49,7 @@ export function filterProducts(products, state, sale, lookup, kits = []) {
 
   const pieces = wantPieces
     ? products.filter((p) => {
-        if (q && !matchesSearch([p.name, p.category, p.blurb, p.fabric, ...p.colors, ...(p.details ?? [])].join(" "), q)) return false;
+        if (q && !matchesSearch([p.name, p.category, ...(p.categoryNames ?? []), p.blurb, p.fabric, ...p.colors, ...(p.details ?? [])].join(" "), q)) return false;
         if (pieceLabels.length && !pieceLabels.some((l) => PIECE_LABELS[l](p, sale))) return false;
         if (!priceOk(shown(p, sale))) return false;
         if (state.inStock && !anyInStock(p)) return false;
@@ -63,7 +63,7 @@ export function filterProducts(products, state, sale, lookup, kits = []) {
         if (!priceOk(k.price)) return false;
         if (!k.pieces.length || (state.inStock && !k.pieces.every(anyInStock))) return false;
         // Each group the shopper narrowed by must be met by at least one piece.
-        if (state.cats.length && !k.pieces.some((p) => state.cats.includes(p.categoryId))) return false;
+        if (state.cats.length && !k.pieces.some((p) => categoriesOf(p).some((id) => state.cats.includes(id)))) return false;
         if (state.terms.length && !k.pieces.some((p) => matchesTarget(p, { terms: state.terms }, { sale, lookup }))) return false;
         if (state.colors.length && !k.pieces.some((p) => state.colors.some((c) => p.colors.includes(c)))) return false;
         if (state.sizes.length && !k.pieces.some((p) => state.sizes.some((s) => inStock(p, s)))) return false;
