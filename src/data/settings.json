@@ -16,7 +16,7 @@
   "opensAt": "10 AM",
   "currency": "UGX",
   "freeShippingOver": 250000,
-  "exchangeDays": 7,
+  "exchangeDays": 2,
   "lowStockAt": 2,
   "ratesUpdated": "Updates automatically",
   "currencies": [

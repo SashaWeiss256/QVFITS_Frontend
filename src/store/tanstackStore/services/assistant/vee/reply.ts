@@ -157,7 +157,7 @@ export function reply(raw: string, ctx: VeeContext): Block[] {
     return [text(`${fees ? `Delivery is ${fees}.` : "We deliver across Kampala and beyond."} Anything over ${ugx(s.freeShippingOver)} ships free${collect}.`, "The team confirms the timing when they confirm your order."), link("Delivery details", "/delivery")];
   }
   if (has(t, ["return", "exchange", "refund", "swap it", "doesn't fit", "does not fit", "didn't fit", "too small", "too big", "too tight", "too loose"])) {
-    return [text(`We exchange anything unworn with its tags on within ${s.exchangeDays} days. Swim only if the liner is intact: hygiene rules.`, "Want me to help you pick a better size instead? Tell me your bust, waist and hip and I'll do the maths."), link("Exchanges policy", "/returns"), team];
+    return [text(`We exchange anything unworn with its tags on within ${s.exchangeDays} days of delivery in Uganda, or 5 days if it was delivered outside Uganda. Swim only if the liner is intact: hygiene rules.`, "Want me to help you pick a better size instead? Tell me your bust, waist and hip and I'll do the maths."), link("Exchanges policy", "/returns"), team];
   }
   if (has(t, ["track", "my order", "where is my", "order number", "order status", "i ordered", "i placed"])) {
     return [text("You can check any order with its reference and phone number. If something looks wrong, the team will sort it on WhatsApp."), link("Track an order", "/track-order"), team];

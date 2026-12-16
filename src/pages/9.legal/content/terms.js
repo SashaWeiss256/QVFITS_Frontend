@@ -1,8 +1,9 @@
 /* Terms Of Sale */
-import { STATUTORY, UPDATED, contactLine, legalIdentity, ugx } from "./shop";
+import { STATUTORY, UPDATED, contactLine, legalIdentity, returnWindow, ugx } from "./shop";
 
 // Written for Uganda law: the Electronic Transactions Act, 2011 (s.24, the
-// details an online seller must show; s.25, the 7-day right to cancel; s.27,
+// details an online seller must show; s.25, the right to cancel (7 days in the
+// Act; the shop chose shorter windows, see returns.js); s.27,
 // 30-day fulfilment; s.28, consumer rights cannot be excluded), the Sale of
 // Goods and Supply of Services Act, 2018 (s.67, implied terms cannot be
 // excluded) and the Data Protection and Privacy Act, 2019. Terms that protect
@@ -73,7 +74,7 @@ export const terms = (s) => ({
           "One code per order, unless the offer says otherwise. Codes have no cash value and cannot be applied to past orders.",
           "Codes are personal unless published by us for everyone. Codes shared, sold or obtained by creating several accounts may be cancelled.",
           "Sale prices cannot be combined with a code unless the offer says so. Discounts apply to the price of the pieces only, not to delivery or to any taxes.",
-          "Sale pieces bought in the showroom are final sale. Sale pieces bought online keep the 7 day right to cancel described in our returns policy.",
+          "Sale pieces bought in the showroom are final sale. Sale pieces bought online can be cancelled as described in our returns policy.",
           "We may end an offer at any time, but we will honour it for orders already confirmed.",
           "If an order uses an offer in a way that breaks its terms, we may cancel the order or charge the difference before dispatch.",
         ] },
@@ -83,7 +84,7 @@ export const terms = (s) => ({
       id: "cancel",
       heading: "Changing or cancelling your order",
       blocks: [
-        "Message us as soon as possible. Before dispatch we can usually change or cancel an order free of charge. After dispatch, your 7-day right to cancel online orders applies (see our returns policy).",
+        `Message us as soon as possible. Before dispatch we can usually change or cancel an order free of charge. After dispatch, online orders can be cancelled within ${returnWindow(s)} of receiving them (see our returns policy).`,
       ],
     },
     {
@@ -97,7 +98,7 @@ export const terms = (s) => ({
       id: "returns",
       heading: "Returns, exchanges and faults",
       blocks: [
-        `Online orders may be cancelled within 7 days of receipt for a refund; any piece may be exchanged within ${s.exchangeDays} days; faulty pieces are always put right. Pieces must come back unworn, unwashed and with tags and hygiene liners in place. The full terms are in our returns policy, which forms part of these terms.`,
+        `Online orders may be cancelled for a refund, and any piece exchanged, within ${returnWindow(s)} of receipt; faulty pieces are always put right. Pieces must come back unworn, unwashed and with tags and hygiene liners in place. The full terms are in our returns policy, which forms part of these terms.`,
       ],
     },
     {

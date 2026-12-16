@@ -25,7 +25,7 @@
     "ledes": {
       "new": "The newest pieces, just landed in the showroom.",
       "bestseller": "The pieces our customers come back for.",
-      "sale": "Selected pieces at reduced prices, while stock lasts. Sale pieces bought online can still be returned within 7 days, see our returns policy."
+      "sale": "Selected pieces at reduced prices, while stock lasts. Sale pieces bought online can still be returned within {exchangeDays} days in Uganda (5 days abroad), see our returns policy."
     }
   },
   "product": {

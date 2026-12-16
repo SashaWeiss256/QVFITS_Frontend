@@ -59,7 +59,7 @@ async function loadShop() {
     s.address && `Showroom: ${s.address}${s.addressNote ? ` (${s.addressNote})` : ""}. Opens at ${s.opensAt ?? "10 AM"}.`,
     s.phone && `Phone: ${s.phone}. WhatsApp is the fastest way to reach the team.`,
     s.freeShippingOver && `Delivery: free over ${ugx(s.freeShippingOver)}; otherwise a fee by area, confirmed by the team with the order. Collection from the showroom is free.`,
-    s.exchangeDays && `Exchanges: unworn with tags within ${s.exchangeDays} days; swimwear only with the hygiene liner intact. Details at /returns.`,
+    s.exchangeDays && `Returns and exchanges: within ${s.exchangeDays} days of delivery in Uganda, or 5 days if delivered outside Uganda; unworn with tags; swimwear only with the hygiene liner intact. Details at /returns.`,
     "Payment: MTN Mobile Money, Airtel Money or card.",
     "Pages: /shop, /shop/new, /shop/sale, /shop/bestsellers, /size-guide, /delivery, /returns, /track-order, /contact.",
   ].filter(Boolean);

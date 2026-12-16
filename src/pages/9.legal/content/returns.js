@@ -1,11 +1,14 @@
 /* Returns, Exchanges And Refunds */
-import { STATUTORY, UPDATED, contactLine } from "./shop";
+import { ABROAD_DAYS, STATUTORY, UPDATED, contactLine, returnWindow } from "./shop";
 
 // Written for Uganda law and to protect the shop from misuse:
-// - Electronic Transactions Act, 2011, s.25: a consumer who buys online may
-//   cancel within 7 days of receiving the goods, pays only the direct cost of
-//   sending them back, and is refunded within 30 days. s.28: this right cannot
-//   be taken away by any term, so "no refunds" is void for online orders.
+// - The windows (Settings exchangeDays in Uganda, ABROAD_DAYS outside it) are
+//   the shop's own choice (December 2026). They are shorter than the 7 days the
+//   Electronic Transactions Act, 2011 (s.25) gives online buyers, which s.28
+//   says no term can shorten: the client chose this knowing that risk. The
+//   STATUTORY line below keeps the law on top where the two differ.
+// - s.25 also: the buyer pays only the direct cost of sending goods back, and
+//   is refunded within 30 days.
 // - Sale of Goods and Supply of Services Act, 2018, ss.47 to 49: for a faulty
 //   piece the seller may first repair or replace it; a refund follows only if
 //   that is impossible or not done in reasonable time.
@@ -22,22 +25,22 @@ export const returns = (s) => ({
       heading: "In short",
       blocks: [
         { list: [
-          "Bought online or on WhatsApp: you may cancel and return within 7 days of receiving your order, for a refund.",
-          `Bought anywhere: you may exchange within ${s.exchangeDays} days of receiving it, for another size, colour or piece.`,
+          `Orders delivered in Uganda: you may cancel and return within ${s.exchangeDays} days of receiving them, for a refund, or exchange them in that time for another size, colour or piece.`,
+          `Orders delivered outside Uganda: the same, within ${ABROAD_DAYS} days of receiving them.`,
           "Pieces must come back unworn, unwashed, with every tag attached and in their original packaging. Swimwear and bodysuits must have the hygiene liner in place.",
           "Faulty or wrong items are always put right, at our cost.",
-          "Sale pieces bought online keep your 7 day right to cancel. Sale pieces bought in the showroom are final sale, unless they are faulty.",
+          "Sale pieces bought online can be cancelled and returned in the same time. Sale pieces bought in the showroom are final sale, unless they are faulty.",
         ] },
       ],
     },
     {
       id: "online",
-      heading: "Online and WhatsApp orders: your 7-day right to cancel",
+      heading: "Online and WhatsApp orders: cancelling",
       blocks: [
-        "Under the Electronic Transactions Act, 2011, if you bought from us online or through WhatsApp, Instagram or email, you may cancel your order within 7 days of receiving it, without giving a reason.",
+        `If you bought from us online or through WhatsApp, Instagram or email, you may cancel your order within ${returnWindow(s)}, counted from the day you receive it, without giving a reason.`,
         { list: [
-          "Tell us within those 7 days, in writing (WhatsApp or email is fine), with your order reference.",
-          "Send or bring the pieces back within 7 days of telling us. You pay only the direct cost of returning them; bringing them to the showroom costs nothing.",
+          "Tell us within that time, in writing (WhatsApp or email is fine), with your order reference.",
+          `Send or bring the pieces back within ${returnWindow(s)} of telling us. You pay only the direct cost of returning them; bringing them to the showroom costs nothing.`,
           "We inspect every returned piece, then refund the price you paid, including the standard delivery fee, within 30 days of your cancellation. In practice we aim to refund within 7 working days of receiving the pieces.",
         ] },
         "If you chose a faster or special delivery option, we refund only the cost of our standard delivery.",
@@ -62,7 +65,7 @@ export const returns = (s) => ({
       id: "exchanges",
       heading: "Exchanges",
       blocks: [
-        `You may exchange any piece in the condition above within ${s.exchangeDays} days of receiving it, for another size, colour or piece, subject to stock.`,
+        `You may exchange any piece in the condition above within ${returnWindow(s)}, counted from the day you receive it, for another size, colour or piece, subject to stock.`,
         { list: [
           "If the new piece costs more, you pay the difference. If it costs less, we give the difference as store credit.",
           "Each piece can be exchanged once. A piece you received in exchange can be swapped again only if it is faulty.",
@@ -83,7 +86,7 @@ export const returns = (s) => ({
       blocks: [
         "Sale pieces are real pieces at a lower price, made and checked to the same standard as everything else we sell. What changes is how returns work, and that depends on where you bought them.",
         { list: [
-          "Online and WhatsApp sale orders: you keep your 7 day right to cancel and return, as set out above. The law gives you this right and we will always honour it.",
+          `Online and WhatsApp sale orders: you can cancel and return them within ${returnWindow(s)} of receiving them, as set out above.`,
           "Showroom sale purchases: these are final sale. You have tried the piece on and chosen it at the reduced price, so it cannot be returned, exchanged or credited because you changed your mind. We will still put right any fault, at our cost.",
           "Sale pieces are marked on the product page and on your order confirmation, so you always know before you pay.",
           "Sale prices apply while stock lasts and may end at any time. An order we have confirmed always keeps the price shown when you paid.",

@@ -2,10 +2,19 @@
 import { formatIn } from "@/utils/formatCurrency";
 
 // The date every policy was last revised. Change it with the text.
-export const UPDATED = "28 October 2026";
+export const UPDATED = "16 December 2026";
 
 const UGX = { code: "UGX", perUGX: 1, decimals: 0, display: "code" };
 export const ugx = (n) => formatIn(UGX, n);
+
+/**
+ * How long she has to cancel, return or exchange, counted from delivery. In
+ * Uganda it is the Exchange window in Settings (the API enforces the same
+ * number); outside Uganda it is fixed here, as those orders are arranged with
+ * the team.
+ */
+export const ABROAD_DAYS = 5;
+export const returnWindow = (s) => `${s.exchangeDays} days in Uganda, or ${ABROAD_DAYS} days if delivered outside Uganda`;
 
 /** How to reach the shop, in one sentence, from the live settings. */
 export const contactLine = (s) =>
