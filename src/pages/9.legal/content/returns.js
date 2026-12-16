@@ -40,7 +40,7 @@ export const returns = (s) => ({
         `If you bought from us online or through WhatsApp, Instagram or email, you may cancel your order within ${returnWindow(s)}, counted from the day you receive it, without giving a reason.`,
         { list: [
           "Tell us within that time, in writing (WhatsApp or email is fine), with your order reference.",
-          `Send or bring the pieces back within ${returnWindow(s)} of telling us. You pay only the direct cost of returning them; bringing them to the showroom costs nothing.`,
+          `Once you have told us, send or bring the pieces back within ${returnWindow(s)}. You pay only the direct cost of returning them; bringing them to the showroom costs nothing.`,
           "We inspect every returned piece, then refund the price you paid, including the standard delivery fee, within 30 days of your cancellation. In practice we aim to refund within 7 working days of receiving the pieces.",
         ] },
         "If you chose a faster or special delivery option, we refund only the cost of our standard delivery.",
