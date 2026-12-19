@@ -8,7 +8,7 @@ import Subscribers from "./sections/Subscribers";
 import Welcome from "./sections/Welcome";
 
 /**
- * The newsletter: who is on the list (double opt-in, with the consent each
+ * The newsletter: who is on the list (straight on when they sign up, with the consent each
  * gave), the emails written and sent to them, the welcome email with its
  * code, and every email the shop has sent or queued. Each tab opens the same
  * way, with a line on what it is for and four figures, then the work. The

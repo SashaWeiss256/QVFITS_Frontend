@@ -83,9 +83,9 @@ export default function CampaignEditor({ initial, confirmed, onClose }) {
             <Field label="Button text" value={c.cta.label} onChange={(e) => set({ cta: { ...c.cta, label: e.target.value } })} />
             <LinkPicker label="Button goes to" value={c.cta} onChange={(patch) => set({ cta: { ...c.cta, ...patch } })} />
           </Block>
-          <Block title="Delivery" hint={`Goes to ${confirmed} confirmed ${confirmed === 1 ? "subscriber" : "subscribers"}.`}>
+          <Block title="Delivery" hint={`Goes to ${confirmed} ${confirmed === 1 ? "subscriber" : "subscribers"}.`}>
             <Field label="Send at (to schedule)" type="datetime-local" value={sendAt} onChange={(e) => setSendAt(e.target.value)} hint="Leave empty and use Send now to send straight away." />
-            {confirming && <p role="alert" className="m-0 rounded-[14px] bg-brand-50 px-4 py-3 text-sm text-ink-2">This goes to {confirmed} confirmed subscribers and can't be unsent. Press Send again to go ahead.</p>}
+            {confirming && <p role="alert" className="m-0 rounded-[14px] bg-brand-50 px-4 py-3 text-sm text-ink-2">This goes to {confirmed} subscribers and can't be unsent. Press Send again to go ahead.</p>}
           </Block>
         </fieldset>
 

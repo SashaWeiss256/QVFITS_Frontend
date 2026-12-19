@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 
-import { demoEmailLink, useNewsletterConsent, useSubscribe } from "@/store/tanstackStore/queries/site";
+import { useNewsletterConsent, useSubscribe } from "@/store/tanstackStore/queries/site";
 import { cn } from "@/utils/cn";
 import { t } from "@/i18n/translate";
 
@@ -12,9 +12,8 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 /**
  * Join the newsletter, from the footer or anywhere else: one field on a
  * single hairline with an arrow button at its end, the agreed words under
- * it (stored with the address). Double opt-in: the address is only on the
- * list once the emailed link is opened. Until an email service is connected
- * the email waits in the admin's outbox; a dev build shows its link here.
+ * it (stored with the address). Signing up under those words is the
+ * consent, so the address is on the list at once; no email to confirm.
  * tone="brand" (or "dark") is for dark grounds: cream line and type.
  * variant="boxed" swaps the hairline for a solid field with the gradient
  * button attached (stacked full width on a phone).
@@ -34,11 +33,7 @@ export default function NewsletterForm({ source, placeholder = "Your email addre
     try {
       const r = await subscribe.mutateAsync({ email: clean, source });
       setEmail("");
-      setResult(
-        r.status === "subscribed"
-          ? { tone: "ok", text: "You're already on the list. See you at the next drop." }
-          : { tone: "ok", text: "Almost there: check your inbox and tap the link to confirm.", demo: demoEmailLink(r.email, "newsletter-confirm") },
-      );
+      setResult({ tone: "ok", text: r.already ? "You're already on the list. See you at the next drop." : "You're on the list. See you at the next drop." });
     } catch (err) {
       setResult({ tone: "warn", text: err.message });
     }
@@ -85,7 +80,6 @@ export default function NewsletterForm({ source, placeholder = "Your email addre
       {/* What happened */}
       <p className={cn("mt-3 min-h-[1.4em] text-[0.88rem]", result?.tone === "warn" ? (dark ? "text-[#f2b8a8]" : "text-warn") : dark ? "text-cream/85" : "text-ink-2")} role="status">
         {result?.text}
-        {result?.demo && <> <Link to={result.demo} className="underline">Open the link (demo)</Link></>}
       </p>
 
       {/* What the shopper agrees to */}

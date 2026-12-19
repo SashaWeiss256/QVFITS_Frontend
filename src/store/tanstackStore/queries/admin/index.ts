@@ -72,6 +72,7 @@ export {
   aboutOriginal,
   useCampaigns,
   useEraseSubscriber,
+  useJoinWaitingSubscribers,
   useOutbox,
   useRetryEmail,
   useRemoveCampaign,

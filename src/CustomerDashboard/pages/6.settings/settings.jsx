@@ -29,11 +29,10 @@ export default function AccountSettings() {
   const [resetSent, setResetSent] = useState(null);
   const [confirmClose, setConfirmClose] = useState("");
 
-  // Joining sends a confirmation email (double opt-in), so the answer is "pending" until they tap it; leaving is immediate.
+  // Joining and leaving are both immediate.
   const toggleNewsletter = async () => {
     const result = await setNewsletter.mutateAsync({ email: customer.email, on: status !== "subscribed", name: customer.name }).catch((e) => setNote({ text: e.message }));
-    if (result === "pending") setNote({ text: "Check your inbox and tap the link to confirm.", demo: demoEmailLink(customer.email, "newsletter-confirm") });
-    else if (result) setNote({ text: result === "subscribed" ? "You're on the list." : "You won't get the newsletter any more. Order emails still arrive." });
+    if (result) setNote({ text: result === "subscribed" ? "You're on the list." : "You won't get the newsletter any more. Order emails still arrive." });
   };
 
   // The same reset email the sign-in page sends, for a signed-in shopper who wants a new password.
@@ -66,11 +65,11 @@ export default function AccountSettings() {
         <div className={row}><div>
         <h2 className="text-[1.15rem]">Newsletter</h2>
         <p className="m-0 mt-1.5 text-ink-3">
-          {status === "subscribed" ? "You get news of drops, restocks and offers." : status === "pending" ? "Waiting for you to confirm from the email we sent." : "You're not on the newsletter."}
+          {status === "subscribed" ? "You get news of drops, restocks and offers." : "You're not on the newsletter."}
         </p>
         </div>
         <Button variant={status === "subscribed" ? "ghost" : "primary"} className="shrink-0" loading={setNewsletter.isPending} onClick={toggleNewsletter}>
-          {status === "subscribed" ? "Leave the newsletter" : status === "pending" ? "Send the link again" : "Join the newsletter"}
+          {status === "subscribed" ? "Leave the newsletter" : "Join the newsletter"}
         </Button></div>
         {note && <p role="status" className="m-0 mt-3 text-sm text-ink-2">{note.text} {note.demo && <Link to={note.demo} className="underline">Open the link (demo)</Link>}</p>}
       </section>

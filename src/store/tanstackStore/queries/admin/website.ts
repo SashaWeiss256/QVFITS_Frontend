@@ -2,7 +2,7 @@
 import { queryOptions, useMutation, useQuery } from "@tanstack/react-query";
 
 import { listCampaigns, removeCampaign, saveCampaign, scheduleCampaign, sendCampaign, unscheduleCampaign } from "../../services/marketing/campaignsApi";
-import { eraseSubscriber, getNewsletterSettings, listSubscribers, unsubscribeSubscriber, updateNewsletterSettings } from "../../services/marketing/subscribersApi";
+import { eraseSubscriber, getNewsletterSettings, joinWaitingSubscribers, listSubscribers, unsubscribeSubscriber, updateNewsletterSettings } from "../../services/marketing/subscribersApi";
 import { listOutbox, retryEmail } from "../../services/notifications/outboxApi";
 
 import { listVeeQuestions, veeQuestionsCrud } from "../../services/assistant/veeQuestionsApi";
@@ -67,12 +67,15 @@ export const veeQuestionsResource = crudResource<VeeQuestion>("vee-questions", v
 export const shippingResource = crudResource<ShippingZone>("shipping-zones", shippingCrud, { noun: "Delivery zone", list: listAllShippingZones });
 export const paymentMethodsResource = crudResource<PaymentMethodOption>("payment-methods", paymentMethodsCrud, { noun: "Payment method", list: listAllPaymentMethods });
 
-// The newsletter: the list (double opt-in), campaigns, its settings and the email outbox.
+// The newsletter: the list, campaigns, its settings and the email outbox.
 export const subscriberQueries = collectionQueries<Subscriber>("subscribers", listSubscribers, { label: "the newsletter list" });
 export const useSubscribers = () => useQuery(subscriberQueries.list());
 export const useUnsubscribeSubscriber = () =>
   useMutation({ mutationFn: (id: Id) => unsubscribeSubscriber(id), meta: { invalidates: [subscriberQueries.all()], success: "Unsubscribed" } });
 // Erasing deletes the subscriber and their consent record entirely (a privacy request).
+// Waiting sign-ups join the list; their welcome emails land in the outbox.
+export const useJoinWaitingSubscribers = () =>
+  useMutation({ mutationFn: (ids: Id[]) => joinWaitingSubscribers(ids), meta: { invalidates: [subscriberQueries.all(), [...adminRoot, "outbox"]], success: "Added to the list" } });
 export const useEraseSubscriber = () =>
   useMutation({ mutationFn: (id: Id) => eraseSubscriber(id), meta: { invalidates: [subscriberQueries.all()], success: "Erased" } });
 

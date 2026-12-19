@@ -16,7 +16,7 @@ import { useDraft } from "@/AdminDashboard/lib/useDraft";
 import { formatDate } from "@/utils/format";
 
 /**
- * The email a new subscriber gets once they confirm, with an optional
+ * The email a new subscriber gets as soon as they sign up, with an optional
  * discount code; each address gets it once, ever. Also the consent words
  * shown under every signup form and stored with each address.
  */
@@ -41,7 +41,7 @@ function Editor({ doc }) {
 
   return (
     <>
-      <PageHeader lede="What a new subscriber receives once they confirm, and the words they agree to when they join. Edit on the left; the email updates on the right as you type." />
+      <PageHeader lede="What a new subscriber receives as soon as they sign up, and the words they agree to when they join. Edit on the left; the email updates on the right as you type." />
       <StatRow label="Welcome email">
         <StatCard label="Welcome email" icon={Power} value={w.enabled ? "On" : "Off"} note={w.enabled ? "Sent once per address" : "Nothing is sent"} />
         <StatCard label="Discount code" icon={Gift} value={w.code || "None"} note={code ? (code.description || "Switched on") : w.code ? "Switched off: not offered" : "Add one to lift first orders"} />
@@ -51,7 +51,7 @@ function Editor({ doc }) {
 
       <fieldset disabled={!can("newsletter", "edit")} className="m-0 grid min-w-0 items-start gap-6 border-0 p-0 xl:grid-cols-[minmax(0,1fr)_minmax(0,30rem)]">
         {/* The form: three steps, each in its own block */}
-        <Panel title="Write the email" hint="Sent once to each address after it confirms, even if they leave and join again.">
+        <Panel title="Write the email" hint="Sent once to each address when it joins, even if they leave and join again.">
           <div className="grid gap-7">
             <Block title="Send it">
               <Toggle checked={w.enabled} onChange={(enabled) => setW({ enabled })} label="Send a welcome email" hint="Turn off to stop it without losing your wording." />

@@ -129,7 +129,7 @@ export default function CheckoutPage() {
     if (bagProblems(bag.rows).length) return navigate("/cart");
     const order = await placeOrder.mutateAsync({ input: { ...details, lines, discountCode: appliedCode }, customerId: customer?.id }).catch(() => null);
     if (!order) return;
-    // Opted in at checkout: the confirm email goes out; a failure never blocks the order.
+    // Opted in at checkout: on the list at once; a failure never blocks the order.
     if (details.news && details.email) subscribe.mutate({ email: details.email, source: "checkout", name: details.name, customerId: customer?.id });
     // MTN, Airtel or card with online payment on: on to Pesapal's page, which sends the shopper
     // back to /order/:ref/payment. The bag is emptied first: the order already holds the pieces.

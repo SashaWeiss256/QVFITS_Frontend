@@ -19,8 +19,8 @@ const STATE = { draft: ["draft", "Draft"], scheduled: ["pending", "Scheduled"], 
 
 /**
  * Emails to the list: write one, then send it now or schedule it. A sent
- * campaign is kept, locked, with how many it reached. Only confirmed
- * subscribers receive it, each with their own unsubscribe link.
+ * campaign is kept, locked, with how many it reached. Every
+ * subscriber receives it, each with their own unsubscribe link.
  */
 export default function Campaigns() {
   const { data: campaigns = [], isLoading } = useCampaigns();
@@ -35,11 +35,11 @@ export default function Campaigns() {
   return (
     <>
       <PageHeader
-        lede="Write an email, preview it, then send it now or schedule it. Only confirmed subscribers receive it, each with their own unsubscribe link."
+        lede="Write an email, preview it, then send it now or schedule it. Every subscriber receives it, each with their own unsubscribe link."
         action={can("newsletter", "edit") && <Button onClick={() => setEditing(BLANK)}><Plus className="h-4 w-4" aria-hidden="true" /> <span className="btn-label">New campaign</span></Button>}
       />
       <StatRow label="Campaigns">
-        <StatCard label="Audience" icon={Users} value={confirmed} note="Confirmed subscribers" />
+        <StatCard label="Audience" icon={Users} value={confirmed} note="Subscribers" />
         <StatCard label="Drafts" icon={FilePenLine} loading={isLoading} value={by("draft").length} note="Not sent yet" />
         <StatCard label="Scheduled" icon={CalendarClock} loading={isLoading} value={by("scheduled").length} note="Waiting for their time" />
         <StatCard label="Sent" icon={Send} loading={isLoading} value={by("sent").length} note="Kept, with who they reached" />
