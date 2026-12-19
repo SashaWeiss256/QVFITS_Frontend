@@ -3,7 +3,7 @@ import { queryOptions, useMutation, useQuery } from "@tanstack/react-query";
 
 import { listCampaigns, removeCampaign, saveCampaign, scheduleCampaign, sendCampaign, unscheduleCampaign } from "../../services/marketing/campaignsApi";
 import { eraseSubscriber, getNewsletterSettings, joinWaitingSubscribers, listSubscribers, unsubscribeSubscriber, updateNewsletterSettings } from "../../services/marketing/subscribersApi";
-import { listOutbox, retryEmail } from "../../services/notifications/outboxApi";
+import { listOutbox, previewEmail, retryEmail } from "../../services/notifications/outboxApi";
 
 import { listVeeQuestions, veeQuestionsCrud } from "../../services/assistant/veeQuestionsApi";
 import { listMessages, messagesCrud } from "../../services/content/contactApi";
@@ -100,4 +100,7 @@ export const newsletterSettingsResource: DocumentResource<NewsletterSettings, Do
 // Refetched every 15 seconds while open, so a queued email is seen going out.
 export const useOutbox = () =>
   useQuery(queryOptions({ queryKey: outboxKey, queryFn: ({ signal }) => listOutbox({ signal }), meta: { label: "the outbox" }, refetchInterval: 15_000 }));
+// A sent email never changes, so its preview is kept while the page is open.
+export const useEmailPreview = (id: Id | null) =>
+  useQuery(queryOptions({ queryKey: [...outboxKey, "preview", id], queryFn: ({ signal }) => previewEmail(id!, { signal }), enabled: Boolean(id), staleTime: Infinity, meta: { label: "the email" } }));
 export const useRetryEmail = () => useMutation({ mutationFn: (id: Id) => retryEmail(id), meta: { invalidates: [outboxKey], success: "Sending again" } });

@@ -28,6 +28,11 @@ export function listOutbox({ signal }: RequestOptions = {}) {
 }
 
 /** Send again an email that failed or was held (for example, before the mailbox was set up). */
+/** One email as its recipient sees it, drawn by the API with the same layout it sends. */
+export function previewEmail(id: Id, { signal }: RequestOptions = {}) {
+  return http.get<{ html: string; text: string }>(`${routes.adminSales.outbox}/${id}/preview`, { realm: "admin", signal });
+}
+
 export function retryEmail(id: Id) {
   return http.post<OutboxEmail>(`${routes.adminSales.outbox}/${id}/retry`, undefined, { realm: "admin" });
 }

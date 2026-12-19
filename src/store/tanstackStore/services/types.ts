@@ -738,6 +738,8 @@ export interface OutboxEmail {
   /** Why the last try failed. */
   error?: string | null;
   sentAt?: string | null;
+  /** The email service's id for the send; "sent" means it took the email, not that it reached the inbox. */
+  providerId?: string | null;
   createdAt: string;
 }
 

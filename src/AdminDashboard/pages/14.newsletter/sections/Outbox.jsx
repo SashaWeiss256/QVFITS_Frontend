@@ -1,5 +1,5 @@
 /* Email Outbox */
-import { Link } from "react-router-dom";
+import { useState } from "react";
 import { CheckCircle2, Clock3, MailWarning, Smartphone } from "lucide-react";
 
 import Button from "@/components/ui/Button";
@@ -12,6 +12,7 @@ import PageHeader from "@/AdminDashboard/components/PageHeader";
 import Panel from "@/AdminDashboard/components/Panel";
 import StatCard from "@/AdminDashboard/components/StatCard";
 import { Notice, StatRow } from "../parts";
+import EmailDetails from "./EmailDetails";
 
 const KIND = {
   "newsletter-confirm": "Newsletter confirmation",
@@ -42,6 +43,9 @@ const STATUS = {
 export default function Outbox() {
   const { data: mail = [], isLoading } = useOutbox();
   const retry = useRetryEmail();
+  const [openId, setOpenId] = useState(null);
+  // Read from the live list, so the popup follows the status as it changes.
+  const open = mail.find((m) => m.id === openId) ?? null;
   const n = (...s) => mail.filter((m) => s.includes(m.status)).length;
   const stuck = mail.filter((m) => ["failed", "held"].includes(m.status));
   return (
@@ -62,18 +66,19 @@ export default function Outbox() {
           Held means no mailbox was set up when it was written. Once the mailbox is connected, send them again.
         </Notice>
       )}
-      <Panel title="All emails" hint="Newest first. Open a link to see the order or page an email points to.">
+      <Panel title="All emails" hint="Newest first. Open an email to see it as it was sent, with its details.">
         <DataTable
           filterDrawer
           rows={mail}
           loading={isLoading}
+          onRowClick={(m) => setOpenId(m.id)}
           columns={[
             { key: "createdAt", label: "When", sort: (m) => m.createdAt, render: (m) => formatDateTime(m.createdAt) },
             { key: "to", label: "To", sort: (m) => m.to },
             { key: "kind", label: "Kind", render: (m) => KIND[m.kind] ?? m.kind },
             { key: "subject", label: "Email", card: "wide", render: (m) => <span><strong>{m.subject}</strong><span className="block max-w-[38ch] truncate text-xs text-ink-3">{m.body}</span></span> },
             { key: "status", label: "Status", sort: (m) => m.status, render: (m) => <span title={m.error ?? undefined}><StatusChip status={m.status} label={STATUS[m.status] ?? m.status} />{m.error && m.status !== "no_email" && <span className="mt-1 block max-w-[28ch] truncate text-xs text-ink-3">{m.error}</span>}</span> },
-            { key: "link", label: "Link", render: (m) => (m.link ? <Link to={m.link} className="text-brand-600 underline" target="_blank">Open</Link> : m.ref ? m.ref : <span className="text-ink-4">-</span>) },
+            { key: "open", label: "Email", render: (m) => <button type="button" className="text-brand-600 underline" onClick={(e) => { e.stopPropagation(); setOpenId(m.id); }}>Open</button> },
           ]}
           rowActions={(m) => [{ label: "Send again", onClick: () => retry.mutate(m.id), hidden: !["failed", "held"].includes(m.status) }]}
           initialSort={{ key: "createdAt", dir: "desc" }}
@@ -86,6 +91,14 @@ export default function Outbox() {
           empty="No emails yet."
         />
       </Panel>
+      <EmailDetails
+        email={open}
+        kindLabel={open && (KIND[open.kind] ?? open.kind)}
+        statusLabel={open && (STATUS[open.status] ?? open.status)}
+        onClose={() => setOpenId(null)}
+        onRetry={(id) => retry.mutate(id)}
+        retrying={retry.isPending}
+      />
     </>
   );
 }

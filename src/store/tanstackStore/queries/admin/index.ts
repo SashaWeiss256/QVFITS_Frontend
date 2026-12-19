@@ -74,6 +74,7 @@ export {
   useEraseSubscriber,
   useJoinWaitingSubscribers,
   useOutbox,
+  useEmailPreview,
   useRetryEmail,
   useRemoveCampaign,
   useSaveCampaign,
