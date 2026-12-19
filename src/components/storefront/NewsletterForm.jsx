@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 
+import Modal from "@/components/ui/Modal";
 import { useNewsletterConsent, useSubscribe } from "@/store/tanstackStore/queries/site";
 import { cn } from "@/utils/cn";
 import { t } from "@/i18n/translate";
@@ -23,6 +24,8 @@ export default function NewsletterForm({ source, placeholder = "Your email addre
   const dark = tone === "brand" || tone === "dark";
   const [email, setEmail] = useState("");
   const [result, setResult] = useState(null);
+  const [thanks, setThanks] = useState(null);
+  const closeThanks = () => setThanks(null);
   const subscribe = useSubscribe();
   const { data: consent } = useNewsletterConsent();
 
@@ -33,7 +36,8 @@ export default function NewsletterForm({ source, placeholder = "Your email addre
     try {
       const r = await subscribe.mutateAsync({ email: clean, source });
       setEmail("");
-      setResult({ tone: "ok", text: r.already ? "You're already on the list. See you at the next drop." : "You're on the list. See you at the next drop." });
+      setResult(null);
+      setThanks({ already: Boolean(r.already) });
     } catch (err) {
       setResult({ tone: "warn", text: err.message });
     }
@@ -88,6 +92,17 @@ export default function NewsletterForm({ source, placeholder = "Your email addre
           {consent} See our <Link to="/privacy" className="underline underline-offset-2">privacy policy</Link>.
         </p>
       )}
+
+      {/* Thank-you pop-up after a successful sign-up */}
+      <Modal isOpen={!!thanks} onClose={closeThanks} size="sm" title={thanks?.already ? "You're already on the list" : "Thanks for signing up!"}>
+        <p className="text-[1rem] leading-relaxed text-ink-2">
+          {thanks?.already ? "Good news, you're already subscribed. See you at the next drop." : "You're on the list. You'll hear about new drops and restocks first."}
+        </p>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Link to="/shop" className="btn btn--primary" onClick={closeThanks}>{t("Shop the range")}</Link>
+          <button type="button" className="btn btn--ghost" onClick={closeThanks}>{t("Close")}</button>
+        </div>
+      </Modal>
     </div>
   );
 }
