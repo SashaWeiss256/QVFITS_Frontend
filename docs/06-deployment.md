@@ -37,6 +37,8 @@ GitHub Actions on push:
 
 `__APP_BUILD__` is set from the commit SHA (`GIT_SHA`), which clears visitors' persisted query cache on each deploy.
 
+Today `qvfits.com` is served by Netlify, which builds each push to `master`. On Netlify's free plan, a private repo builds only commits made by the one linked GitHub account; a commit from anyone else fails with "unrecognized Git contributor". Keep the repo public, link the committer's GitHub account in Netlify, or move to Pro. A deploy from the Netlify CLI (`netlify deploy --prod`) skips the check.
+
 ## Domain and DNS (IONOS)
 
 `qvfits.com` is registered at IONOS (expires **29 December 2026**) and has **live IONOS email** on it.
