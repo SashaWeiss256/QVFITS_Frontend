@@ -37,6 +37,8 @@ export interface Sticker extends Linked {
 
 export interface Offers {
   promoBar: string[];
+  /** Whether the promo bar shows; missing means on, so the messages can be kept while it is off. */
+  promoBarLive?: boolean;
   sale: { live: boolean; percentUpTo: number };
   deals: Deal[];
   sticker: Sticker;

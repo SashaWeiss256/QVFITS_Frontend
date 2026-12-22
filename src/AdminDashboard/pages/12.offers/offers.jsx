@@ -50,7 +50,7 @@ function Editor({ doc }) {
   const { draft, set, dirty, reset, commit } = useDraft(doc.data);
   const liveDeals = draft.deals.filter((d) => d.live).length;
   const tabs = [
-    { id: "promo", label: "Promo bar", count: (draft.promoBar ?? []).filter((l) => l.trim()).length },
+    { id: "promo", label: "Promo bar", count: draft.promoBarLive === false ? 0 : (draft.promoBar ?? []).filter((l) => l.trim()).length },
     { id: "deals", label: "Deal cards", count: liveDeals },
     { id: "sale", label: "Sale" },
   ];
@@ -97,12 +97,25 @@ function PromoBarEditor({ draft, set }) {
     inputs.current[i]?.focus();
   };
   const shown = lines.map(fill).filter((t) => t.trim());
+  const live = draft.promoBarLive !== false;
 
   return (
     <Panel title="Promo bar" hint="The thin strip at the top of every page. Your messages glide across it from left to right, one after another.">
-      {/* Preview: the strip as shoppers see it */}
-      <div className="mb-6 overflow-hidden rounded-full bg-brand-grad px-5 py-2.5 text-center text-[.78rem] text-cream" aria-label="Preview of the promo bar">
-        {shown.length ? shown.join("    ◆    ") : "Add a message to see the bar"}
+      {/* On and off: switching it off hides the bar and keeps the messages */}
+      <div className="mb-6 max-w-xl">
+        <Toggle checked={live} onChange={(on) => set("promoBarLive", on)} label="Promo bar is on" hint="Switch it off to hide the bar. Your messages stay here for next time." />
+      </div>
+
+      {/* Preview: the strip as shoppers see it, faded while it is off */}
+      <div className={cn("mb-6 overflow-hidden rounded-full bg-brand-grad px-5 py-2.5 text-center text-[.78rem] text-cream transition-opacity", !live && "opacity-40")} aria-label="Preview of the promo bar">
+        {shown.length ? (
+          <span className="flex flex-wrap items-center justify-center gap-x-10 gap-y-1">
+            {shown.flatMap((text, i) => [
+              i > 0 && <i key={`d${i}`} className="block h-1 w-1 rotate-45 bg-cream/70" aria-hidden="true" />,
+              <span key={i} className="whitespace-nowrap">{text}</span>,
+            ])}
+          </span>
+        ) : "Add a message to see the bar"}
       </div>
 
       {/* Messages: one row each */}

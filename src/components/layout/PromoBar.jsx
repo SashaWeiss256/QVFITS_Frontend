@@ -1,4 +1,6 @@
 /* Announcement Bar */
+import { Fragment } from "react";
+
 import { useCurrency } from "@/store/context/CurrencyContext";
 import { useOffers, useSettings } from "@/store/tanstackStore/queries/site";
 
@@ -9,7 +11,7 @@ import { useOffers, useSettings } from "@/store/tanstackStore/queries/site";
  * each at least as wide as the screen, slide one row to the right and start
  * over unseen, so there is never a gap. With reduced motion switched on, the
  * row simply sits still. Messages come from Offers in the admin, with
- * {{freeShipping}} and {{phone}} filled in.
+ * {{freeShipping}} and {{phone}} filled in; its switch there hides the bar.
  */
 export default function PromoBar() {
   const { data: offers } = useOffers();
@@ -19,16 +21,19 @@ export default function PromoBar() {
   const lines = (offers?.promoBar ?? [])
     .map((line) => line.replace("{{freeShipping}}", settings ? money(settings.freeShippingOver) : "").replace("{{phone}}", settings?.phone ?? ""))
     .filter((line) => line.trim());
-  if (!lines.length) return null;
+  if (offers?.promoBarLive === false || !lines.length) return null;
 
   const seconds = Math.max(26, lines.length * 9);
+  // Messages and diamonds take turns, and the leftover width is shared out evenly around every one of them
+  // (justify-around). Half a gap of padding at each end makes the space where one copy meets the next the
+  // same as the space inside a copy, so every message sits the same distance apart with a diamond halfway.
   const row = (
-    <ul className="m-0 flex min-w-[100vw] shrink-0 list-none items-center justify-center gap-14 p-0 px-7">
+    <ul className="m-0 flex min-w-[100vw] shrink-0 list-none items-center justify-around gap-x-10 p-0 px-5 sm:gap-x-14 sm:px-7">
       {lines.map((line, i) => (
-        <li key={i} className="flex items-center gap-14 whitespace-nowrap">
-          <span>{line}</span>
-          <i className="block h-1 w-1 rotate-45 bg-cream/70" />
-        </li>
+        <Fragment key={i}>
+          <li className="whitespace-nowrap">{line}</li>
+          <li className="block h-1 w-1 shrink-0 rotate-45 bg-cream/70" aria-hidden="true" />
+        </Fragment>
       ))}
     </ul>
   );
