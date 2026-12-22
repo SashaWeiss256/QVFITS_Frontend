@@ -94,6 +94,8 @@
   --animate-fade-up-quick: fade-up 0.35s var(--ease-q);
   --animate-welcome-settle: welcome-settle 9s var(--ease-q) forwards;
   --animate-skel: skel 1.6s linear infinite;
+  /* The promo bar drifting left to right; the bar sets --promo-time by how many lines it has */
+  --animate-promo-slide: promo-slide var(--promo-time, 30s) linear infinite;
 
   /* A block rising into place */
   @keyframes fade-up {
@@ -108,6 +110,11 @@
   /* The loading shimmer */
   @keyframes skel {
     to { background-position: -150% 0; }
+  }
+  /* Two copies of the row slide one row to the right, then start over unseen */
+  @keyframes promo-slide {
+    from { transform: translateX(-50%); }
+    to { transform: translateX(0); }
   }
 }
 

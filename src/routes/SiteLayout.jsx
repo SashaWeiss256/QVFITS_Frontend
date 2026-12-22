@@ -7,6 +7,7 @@ import FitAssistant from "@/components/assistant/FitAssistant";
 import CookieConsent from "@/components/layout/CookieConsent";
 import Footer from "@/components/layout/Footer";
 import Navbar from "@/components/layout/navbar";
+import PromoBar from "@/components/layout/PromoBar";
 import PageBack from "@/components/layout/PageBack";
 import QueryErrorBoundary from "@/components/layout/QueryErrorBoundary";
 import SideDrawer from "@/components/layout/SideDrawer";
@@ -35,6 +36,7 @@ export default function SiteLayout() {
       <a href="#main" className="skip-link">
         {t("Skip to content")}
       </a>
+      <PromoBar />
       <Navbar />
       <main id="main" tabIndex={-1} className="outline-none">
         {/* Back on every page without its own (the shop, product, bag and checkout carry theirs) */}

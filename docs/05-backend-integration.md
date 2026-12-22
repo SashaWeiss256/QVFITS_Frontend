@@ -44,8 +44,8 @@ Shoppers choose "Stay signed in" (on by default). Admin sessions stay per tab an
 | `payments` (**live**) | Pesapal for MTN, Airtel and card: checkout returns `onlinePayment.redirectUrl`; `POST payments/status` { ref, trackingId } for the return page `/order/:ref/payment`; `POST payments/retry` { ref, trackingId } or { ref, phone }; Pesapal's IPN `payments/pesapal/ipn` | `POST account/orders/:id/pay` | payments and refunds, always against an order; `POST admin/transactions/:reference/check` asks Pesapal now |
 | `orders` (**live**) | track, cancel unpaid, ask for a return (reference + phone) | own orders, cancel unpaid, returns | list, detail, status changes (pending, paid, packed, out for delivery, delivered, cancelled, exchanged), part payments, returns and refunds, messages sent |
 | `customers` (**live**) | none | profile, addresses, wishlist, bag, recently viewed, download my data, close my account | list, detail, order history, notes and tags, erase on request |
-| `content` | shop details (with `onlinePayments`: whether Pesapal is on), delivery fees, exchange rates; **pending:** the home page document (`GET site/home`). Page copy and FAQ are code, not API data | none | edit settings, delivery zones, payment methods; **pending:** the home page (`GET`/`PATCH admin/content/home`, Offers permission) |
-| `marketing` | active sale and promo bar, newsletter sign-up, confirm, unsubscribe | newsletter switch | offers, discount codes, subscribers, campaigns, welcome email |
+| `content` | shop details (with `onlinePayments`: whether Pesapal is on), delivery fees, exchange rates; **live:** the home page document (`GET site/home`). Page copy and FAQ are code, not API data | none | edit settings, delivery zones, payment methods; **live:** the home page (`GET`/`PATCH admin/content/home`, Offers permission) |
+| `marketing` | active sale and promo bar (`offers.promoBar`, edited under Offers, Promo bar), newsletter sign-up, confirm, unsubscribe | newsletter switch | offers, discount codes, subscribers, campaigns, welcome email |
 | `assistant` | fit assistant query over the live catalogue; logs each question (text and whether it was answered) | none | Vee's settings and the questions list |
 | `reports` | none | none | overview KPIs and the Reports page: sales, orders, products, codes, customers, stock, for any period |
 
@@ -67,14 +67,14 @@ Vee answers from her rules (`services/assistant/vee`) unless the site has a Gemi
   - `VEE_MODEL`: optional, defaults to `gemini-3.5-flash-lite` (Google retired `gemini-2.5-flash` for new keys).
 - **Hosts without Netlify Functions** (for example, Nginx) have no `/ai/vee`, so Vee stays on her rules.
 
-## Home page document (pending on the API)
+## Home page document (live)
 
 The admin's **Home page** (Marketing) edits the hero slides, Shop by movement and Seen on you. It is one document, shaped like `src/data/home.json`, read and saved like the Offers document:
 
-- `GET site/home` (public) returns the stored document. Until it exists the shop uses `src/data/home.json` whole, so a 404 is safe.
-- `GET admin/content/home` and `PATCH admin/content/home` (admin, Offers permission: `offers` view and edit). The PATCH body holds any of `heroSlides`, `movements`, `feed`, each sent whole; store them over the document and return it. Until these exist the editor shows today's content with saving switched off.
+- `GET site/home` (public) returns the stored document; the shop fills in anything missing from `src/data/home.json`.
+- `GET admin/content/home` and `PATCH admin/content/home` (admin, Offers permission: `offers` view and edit). The PATCH body holds any of `heroSlides`, `movements`, `feed`, `about` and `aboutText`, each sent whole; the API stores them over the document and returns it.
 - Pictures are stored as the `Photo` an upload returns (`image`), links as targets (`target`, never an `href`), a reel's clip as `video` (a URL, or `null` for none).
-- `POST admin/uploads` must accept `folder: content` (Offers permission) for these photos, and a short video (MP4, WebM or MOV, up to 30 MB) in the same folder, returning `{ url }`.
+- `POST admin/uploads` accepts `folder: content` (Offers permission) for these photos, and a short video (MP4, WebM or MOV, up to 30 MB) in the same folder, returning `{ url }`.
 
 `services/api/routes.ts` lists these as `API_NAMESPACES`. Exact paths and payloads are agreed with the API repo and added there as each goes live.
 

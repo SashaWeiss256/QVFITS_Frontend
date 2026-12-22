@@ -1,9 +1,13 @@
 /* Admin Offers */
+import { useRef } from "react";
+import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
 
 import Field from "@/components/ui/Field";
 import PageLoader from "@/components/ui/PageLoader";
 import { useAdminAuth } from "@/store/context/AdminAuthContext";
+import { useCurrency } from "@/store/context/CurrencyContext";
 import { categoriesResource, groupsResource, offersResource, termsResource, productsResource, useCollection, useDocument } from "@/store/tanstackStore/queries/admin";
+import { useSettings } from "@/store/tanstackStore/queries/site";
 import { cn } from "@/utils/cn";
 import { LABELS, targetLabel } from "@/utils/shopTargets";
 import ListEditor from "@/AdminDashboard/components/ListEditor";
@@ -31,7 +35,7 @@ const PREVIEW = {
 
 /**
  * Everything the shop is promoting, one small tab for each: the
- * deal cards, the sale and the sign-up offer. Each tab shows
+ * promo bar, the deal cards, the sale and the sign-up offer. Each tab shows
  * what shoppers will see. Switch an offer off the day it ends: a stale
  * "20% off" is a promise the shop has to keep.
  */
@@ -46,6 +50,7 @@ function Editor({ doc }) {
   const { draft, set, dirty, reset, commit } = useDraft(doc.data);
   const liveDeals = draft.deals.filter((d) => d.live).length;
   const tabs = [
+    { id: "promo", label: "Promo bar", count: (draft.promoBar ?? []).filter((l) => l.trim()).length },
     { id: "deals", label: "Deal cards", count: liveDeals },
     { id: "sale", label: "Sale" },
   ];
@@ -57,6 +62,7 @@ function Editor({ doc }) {
       <PageHeader lede="What the shop is promoting right now. Pick a tab, change the words, then save." />
       <Tabs tabs={tabs} value={tab} onChange={setTab} />
       <fieldset disabled={!can("offers", "edit")} className="m-0 grid min-w-0 gap-6 border-0 p-0">
+        {tab === "promo" && <PromoBarEditor draft={draft} set={set} />}
         {tab === "deals" && <Deals draft={draft} set={set} />}
         {tab === "sale" && <Sale draft={draft} set={set} />}
       </fieldset>
@@ -65,6 +71,73 @@ function Editor({ doc }) {
     </>
   );
 }
+
+/* Promo Bar: short messages that glide across the top of every page */
+function PromoBarEditor({ draft, set }) {
+  const { data: settings } = useSettings();
+  const { money } = useCurrency();
+  const lines = draft.promoBar ?? [];
+  const last = useRef(0);
+  const inputs = useRef([]);
+
+  const fill = (text) => text.replace("{{freeShipping}}", settings ? money(settings.freeShippingOver) : "the free delivery amount").replace("{{phone}}", settings?.phone ?? "the phone number");
+  const change = (next) => set("promoBar", next);
+  const edit = (i, text) => change(lines.map((l, j) => (j === i ? text : l)));
+  const move = (i, by) => {
+    const next = [...lines];
+    const [x] = next.splice(i, 1);
+    next.splice(i + by, 0, x);
+    change(next);
+  };
+  // Adds a name that fills in by itself (the delivery amount or the phone number) to the line being typed in.
+  const insert = (token) => {
+    const i = Math.min(last.current, Math.max(lines.length - 1, 0));
+    if (!lines.length) return change([token]);
+    edit(i, `${lines[i]}${lines[i] && !lines[i].endsWith(" ") ? " " : ""}${token}`);
+    inputs.current[i]?.focus();
+  };
+  const shown = lines.map(fill).filter((t) => t.trim());
+
+  return (
+    <Panel title="Promo bar" hint="The thin strip at the top of every page. Your messages glide across it from left to right, one after another.">
+      {/* Preview: the strip as shoppers see it */}
+      <div className="mb-6 overflow-hidden rounded-full bg-brand-grad px-5 py-2.5 text-center text-[.78rem] text-cream" aria-label="Preview of the promo bar">
+        {shown.length ? shown.join("    ◆    ") : "Add a message to see the bar"}
+      </div>
+
+      {/* Messages: one row each */}
+      <div className="grid gap-2.5">
+        {lines.map((text, i) => (
+          <div key={i} className="flex items-center gap-1.5">
+            <input
+              ref={(el) => { inputs.current[i] = el; }}
+              className="input min-w-0 flex-1"
+              value={text}
+              aria-label={`Message ${i + 1}`}
+              placeholder="For example: Free delivery over {{freeShipping}}"
+              onFocus={() => { last.current = i; }}
+              onChange={(e) => edit(i, e.target.value)}
+            />
+            <button type="button" className="icon-btn" aria-label="Move up" disabled={i === 0} onClick={() => move(i, -1)}><ArrowUp className="h-4 w-4" /></button>
+            <button type="button" className="icon-btn" aria-label="Move down" disabled={i === lines.length - 1} onClick={() => move(i, 1)}><ArrowDown className="h-4 w-4" /></button>
+            <button type="button" className="icon-btn text-warn" aria-label="Remove message" onClick={() => change(lines.filter((_, j) => j !== i))}><Trash2 className="h-4 w-4" /></button>
+          </div>
+        ))}
+      </div>
+
+      {/* Add and helpers */}
+      <div className="mt-4 flex flex-wrap items-center gap-2">
+        <button type="button" className="btn btn--soft min-h-10 px-5 text-[.85rem]" onClick={() => { change([...lines, ""]); last.current = lines.length; }}>
+          <Plus className="h-4 w-4" aria-hidden="true" /> Add a message
+        </button>
+        <span className="ml-1 text-[.82rem] text-ink-3">Fill in automatically:</span>
+        <button type="button" className="chip chip--raised min-h-9 px-3.5 text-[.8rem]" onClick={() => insert("{{freeShipping}}")}>Free delivery amount</button>
+        <button type="button" className="chip chip--raised min-h-9 px-3.5 text-[.8rem]" onClick={() => insert("{{phone}}")}>Phone number</button>
+      </div>
+    </Panel>
+  );
+}
+
 
 /* Where a deal card goes: one short list, no nested pickers */
 function Destination({ deal, update }) {

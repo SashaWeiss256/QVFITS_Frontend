@@ -60,7 +60,7 @@ Sending itself is yours: the frontend only shows status. A campaign needs `draft
 
 ## Still open
 
-- Pesapal checkout and payment confirmation (yours).
+- Pesapal keys: online payments are built on the API but stay off until the merchant account is approved and its keys are set.
 - Legal pages (terms, privacy, returns) need review by a Ugandan lawyer.
 - Live exchange rates have only been tested against sample data, not the real endpoint.
 - Kits open in a dialog from the shop; they have no page of their own.
