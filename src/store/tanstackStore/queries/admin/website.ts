@@ -2,7 +2,7 @@
 import { queryOptions, useMutation, useQuery } from "@tanstack/react-query";
 
 import { listCampaignWaiting, listCampaigns, removeCampaign, saveCampaign, scheduleCampaign, sendCampaign, sendCampaignToMore, unscheduleCampaign } from "../../services/marketing/campaignsApi";
-import { eraseSubscriber, getNewsletterSettings, joinWaitingSubscribers, listSubscribers, unsubscribeSubscriber, updateNewsletterSettings } from "../../services/marketing/subscribersApi";
+import { eraseSubscriber, eraseSubscribers, getNewsletterSettings, joinWaitingSubscribers, listSubscribers, unsubscribeSubscriber, updateNewsletterSettings } from "../../services/marketing/subscribersApi";
 import { listOutbox, previewEmail, retryEmail } from "../../services/notifications/outboxApi";
 
 import { listVeeQuestions, veeQuestionsCrud } from "../../services/assistant/veeQuestionsApi";
@@ -76,6 +76,8 @@ export const useUnsubscribeSubscriber = () =>
 // Waiting sign-ups join the list; their welcome emails land in the outbox.
 export const useJoinWaitingSubscribers = () =>
   useMutation({ mutationFn: (ids: Id[]) => joinWaitingSubscribers(ids), meta: { invalidates: [subscriberQueries.all(), [...adminRoot, "outbox"]], success: "Added to the list" } });
+export const useEraseSubscribers = () =>
+  useMutation({ mutationFn: (ids: Id[]) => eraseSubscribers(ids), meta: { invalidates: [subscriberQueries.all(), campaignQueries.all()], success: (n: unknown) => `Erased ${n}` } });
 export const useEraseSubscriber = () =>
   useMutation({ mutationFn: (id: Id) => eraseSubscriber(id), meta: { invalidates: [subscriberQueries.all()], success: "Erased" } });
 

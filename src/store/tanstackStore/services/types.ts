@@ -692,6 +692,12 @@ export interface Subscriber {
   token: string;
   /** When the welcome code went out; only ever once per address. */
   welcomeSentAt: string | null;
+  /** What Brevo reported that took it off the list: hard_bounce, invalid_email, blocked, spam or unsubscribed. */
+  problem?: string | null;
+  /** Why it looks fake, or Brevo's problem: dotted, same-inbox, hard_bounce, invalid_email, blocked, spam. */
+  flag?: string | null;
+  /** That reason in words, for the admin. */
+  flagText?: string | null;
   createdAt: string;
 }
 

@@ -1,6 +1,7 @@
 /* Newsletter Subscribers Service */
 import { http } from "../api/client";
 import { routes } from "../api/routes";
+import type { Guard } from "../api/guard";
 import type { Id, RequestOptions } from "../api/types";
 import { logActivity } from "../admin/activityApi";
 import type { DocumentPatch } from "../store/patches";
@@ -27,8 +28,8 @@ type SignupResult = { status: "subscribed"; email: string; already?: boolean };
  * Unsubscribed before: they rejoin. The API limits how often one address can
  * sign up.
  */
-export async function subscribe(email: string, { source = "footer", name }: { source?: SubscriberSource; name?: string; customerId?: Id } = {}) {
-  return http.post<SignupResult>(N.subscribe, { email, source, name });
+export async function subscribe(email: string, { source = "footer", name, guard }: { source?: SubscriberSource; name?: string; customerId?: Id; guard?: Guard & { turnstile?: string } } = {}) {
+  return http.post<SignupResult>(N.subscribe, { email, source, name, guard });
 }
 
 /** A confirm link sent before sign-ups stopped needing one: it puts them on the list. */
@@ -69,6 +70,13 @@ export async function unsubscribeSubscriber(id: Id) {
 export async function joinWaitingSubscribers(ids: Id[]) {
   const count = await http.post<number>(`${A.subscribers}/join`, { ids }, ADMIN);
   logActivity({ module: "newsletter", action: "update", summary: `Added ${count} waiting ${count === 1 ? "sign-up" : "sign-ups"} to the list` });
+  return count;
+}
+
+/** Erase several at once (fake sign-ups, or privacy requests): each address and its consent record go. */
+export async function eraseSubscribers(ids: Id[]) {
+  const count = await http.post<number>(`${A.subscribers}/erase`, { ids }, ADMIN);
+  logActivity({ module: "newsletter", action: "delete", summary: `Erased ${count} ${count === 1 ? "subscriber" : "subscribers"}` });
   return count;
 }
 

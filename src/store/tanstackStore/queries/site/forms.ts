@@ -3,6 +3,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 
 import { ask, greeting, suggestOutfits } from "../../services/assistant/fitAssistantApi";
 import { sendMessage, type ContactInput } from "../../services/content/contactApi";
+import type { Guard } from "../../services/api/guard";
 import { confirmSubscription, getNewsletterConsent, subscribe, unsubscribe } from "../../services/marketing/subscribersApi";
 import { latestEmail } from "../../services/notifications/outboxApi";
 import type { SubscriberSource } from "../../services/types";
@@ -30,7 +31,7 @@ export const useSendMessage = () =>
 // A new sign-up should show in the admin's Newsletter list straight away.
 export const useSubscribe = () =>
   useMutation({
-    mutationFn: ({ email, source, name, customerId }: { email: string; source: SubscriberSource; name?: string; customerId?: Id }) => subscribe(email, { source, name, customerId }),
+    mutationFn: ({ email, source, name, customerId, guard }: { email: string; source: SubscriberSource; name?: string; customerId?: Id; guard?: Guard & { turnstile?: string } }) => subscribe(email, { source, name, customerId, guard }),
     meta: { ...inline, invalidates: [[...adminRoot, "subscribers"], [...adminRoot, "outbox"]] },
   });
 export const useNewsletterConsent = () => useQuery({ queryKey: ["site", "newsletter-consent"], queryFn: ({ signal }) => getNewsletterConsent({ signal }), staleTime: 60_000 });

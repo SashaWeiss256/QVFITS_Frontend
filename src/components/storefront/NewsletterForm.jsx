@@ -1,9 +1,11 @@
 /* Newsletter Form */
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 
 import Modal from "@/components/ui/Modal";
+import Turnstile from "@/components/ui/Turnstile";
+import { TURNSTILE_SITE_KEY } from "@/utils/turnstile";
 import { useNewsletterConsent, useSubscribe } from "@/store/tanstackStore/queries/site";
 import { cn } from "@/utils/cn";
 import { t } from "@/i18n/translate";
@@ -28,18 +30,27 @@ export default function NewsletterForm({ source, placeholder = "Your email addre
   const closeThanks = () => setThanks(null);
   const subscribe = useSubscribe();
   const { data: consent } = useNewsletterConsent();
+  // Bot checks: a hidden field only bots fill in, when the form appeared, and Cloudflare's token.
+  const [website, setWebsite] = useState("");
+  const [startedAt] = useState(() => Date.now());
+  const [token, setToken] = useState(null);
+  const check = useRef(null);
 
   const onSubmit = async (e) => {
     e.preventDefault();
     const clean = email.trim();
     if (!EMAIL.test(clean)) return setResult({ tone: "warn", text: "That email looks a little off. Mind checking it?" });
+    if (TURNSTILE_SITE_KEY && !token) return setResult({ tone: "warn", text: "One moment, we're checking you're not a bot. Then press Sign up again." });
     try {
-      const r = await subscribe.mutateAsync({ email: clean, source });
+      const r = await subscribe.mutateAsync({ email: clean, source, guard: { hp: website || undefined, startedAt, turnstile: token ?? undefined } });
       setEmail("");
       setResult(null);
       setThanks({ already: Boolean(r.already) });
     } catch (err) {
       setResult({ tone: "warn", text: err.message });
+    } finally {
+      // A token works once; the next sign-up gets a fresh one.
+      check.current?.reset();
     }
   };
 
@@ -55,6 +66,8 @@ export default function NewsletterForm({ source, placeholder = "Your email addre
         noValidate
         onSubmit={onSubmit}
       >
+        {/* Honeypot: hidden from people and screen readers; bots fill it in */}
+        <input type="text" name="website" value={website} onChange={(e) => setWebsite(e.target.value)} tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] h-px w-px opacity-0" />
         <input
           type="email"
           value={email}
@@ -80,6 +93,9 @@ export default function NewsletterForm({ source, placeholder = "Your email addre
           {cta} <ArrowRight className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />
         </button>
       </form>
+
+      {/* Cloudflare's bot check: shows only when it needs a tick */}
+      <Turnstile ref={check} onToken={setToken} theme={dark ? "dark" : "light"} className="mt-3 empty:hidden" />
 
       {/* What happened */}
       <p className={cn("mt-3 min-h-[1.4em] text-[0.88rem]", result?.tone === "warn" ? (dark ? "text-[#f2b8a8]" : "text-warn") : dark ? "text-cream/85" : "text-ink-2")} role="status">
