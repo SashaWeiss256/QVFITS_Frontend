@@ -695,7 +695,8 @@ export interface Subscriber {
   createdAt: string;
 }
 
-export type CampaignStatus = "draft" | "scheduled" | "sent";
+/** sending: for the moment its emails are being queued. */
+export type CampaignStatus = "draft" | "scheduled" | "sending" | "sent";
 
 /** A newsletter email: written in the admin, scheduled or sent to confirmed subscribers only. */
 export interface Campaign {
@@ -711,6 +712,8 @@ export interface Campaign {
   sendAt: string | null;
   sentAt: string | null;
   recipients: number;
+  /** Sent ones only: subscribers on the list now who haven't had it (they joined since). */
+  waiting?: number;
   createdAt: string;
   updatedAt: string;
 }

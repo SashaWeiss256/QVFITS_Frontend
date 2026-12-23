@@ -80,6 +80,8 @@ export {
   useSaveCampaign,
   useScheduleCampaign,
   useSendCampaign,
+  useSendCampaignToMore,
+  useCampaignWaiting,
   useUnscheduleCampaign,
   useUnsubscribeSubscriber,
   useSubscribers,

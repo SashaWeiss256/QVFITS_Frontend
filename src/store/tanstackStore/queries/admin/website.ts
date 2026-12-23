@@ -1,7 +1,7 @@
 /* Admin Offers, Settings, Messages And Newsletter Documents */
 import { queryOptions, useMutation, useQuery } from "@tanstack/react-query";
 
-import { listCampaigns, removeCampaign, saveCampaign, scheduleCampaign, sendCampaign, unscheduleCampaign } from "../../services/marketing/campaignsApi";
+import { listCampaignWaiting, listCampaigns, removeCampaign, saveCampaign, scheduleCampaign, sendCampaign, sendCampaignToMore, unscheduleCampaign } from "../../services/marketing/campaignsApi";
 import { eraseSubscriber, getNewsletterSettings, joinWaitingSubscribers, listSubscribers, unsubscribeSubscriber, updateNewsletterSettings } from "../../services/marketing/subscribersApi";
 import { listOutbox, previewEmail, retryEmail } from "../../services/notifications/outboxApi";
 
@@ -88,6 +88,11 @@ export const useScheduleCampaign = () =>
   useMutation({ mutationFn: ({ id, sendAt }: { id: Id; sendAt: string }) => scheduleCampaign(id, sendAt), meta: { ...campaignWrite, success: "Scheduled" } });
 export const useUnscheduleCampaign = () => useMutation({ mutationFn: (id: Id) => unscheduleCampaign(id), meta: { ...campaignWrite, success: "Back to draft" } });
 export const useSendCampaign = () => useMutation({ mutationFn: (id: Id) => sendCampaign(id), meta: { ...campaignWrite, success: "Sent" } });
+// Who joined after a campaign went; fresh each time the dialog opens.
+export const useCampaignWaiting = (id: Id | null) =>
+  useQuery(queryOptions({ queryKey: [...campaignQueries.all(), "waiting", id], queryFn: ({ signal }) => listCampaignWaiting(id!, { signal }), enabled: Boolean(id), staleTime: 0, meta: { label: "who hasn't had it" } }));
+export const useSendCampaignToMore = () =>
+  useMutation({ mutationFn: ({ id, ids }: { id: Id; ids: Id[] }) => sendCampaignToMore(id, ids), meta: { ...campaignWrite, success: (n: unknown) => `Sent to ${n} ${n === 1 ? "subscriber" : "subscribers"}` } });
 export const useRemoveCampaign = () => useMutation({ mutationFn: (id: Id) => removeCampaign(id), meta: { ...campaignWrite, success: "Deleted" } });
 
 export const newsletterSettingsResource: DocumentResource<NewsletterSettings, DocumentPatch<NewsletterSettings>> = {

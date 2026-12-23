@@ -4,7 +4,7 @@ import { routes } from "../api/routes";
 import type { Id, RequestOptions } from "../api/types";
 import { logActivity } from "../admin/activityApi";
 import { linkLookup } from "../catalog/attributesApi";
-import type { Campaign } from "../types";
+import type { Campaign, Subscriber } from "../types";
 import { withHrefs } from "@/utils/shopTargets";
 
 /**
@@ -51,6 +51,21 @@ export async function sendCampaign(id: Id) {
   const c = await http.post<Campaign>(`${C}/${id}/send`, undefined, ADMIN);
   logActivity({ module: "newsletter", action: "update", entityId: id, summary: `Sent "${c.subject}" to ${c.recipients} subscribers` });
   return c;
+}
+
+/** Someone on the list who hasn't had a sent campaign (they joined after it went). */
+export type WaitingSubscriber = Pick<Subscriber, "id" | "email" | "name" | "consentedAt" | "source">;
+
+/** A sent campaign's subscribers who haven't had it yet, newest first. */
+export function listCampaignWaiting(id: Id, { signal }: RequestOptions = {}) {
+  return http.get<WaitingSubscriber[]>(`${C}/${id}/waiting`, { ...ADMIN, signal });
+}
+
+/** Send a sent campaign to the picked subscribers who haven't had it; anyone who has is skipped. */
+export async function sendCampaignToMore(id: Id, ids: Id[]) {
+  const count = await http.post<number>(`${C}/${id}/send-more`, { ids }, ADMIN);
+  logActivity({ module: "newsletter", action: "update", entityId: id, summary: `Sent a campaign to ${count} new ${count === 1 ? "subscriber" : "subscribers"}` });
+  return count;
 }
 
 // Drafts and scheduled campaigns can go; a sent one stays as the record of what was emailed.
