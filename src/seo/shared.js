@@ -7,7 +7,7 @@ export const BRAND = "QVFITS";
 export const DEFAULT_TITLE = "QVFITS | Activewear, Swim & Lounge, Kampala";
 export const DEFAULT_DESCRIPTION =
   "Premium seamless and seam-fit activewear, swim and lounge wear. Showroom at THE CUBE, Kisementi, Kampala. Delivery within Kampala.";
-export const DEFAULT_IMAGE_PATH = "/og-image.jpg";
+export const DEFAULT_IMAGE_PATH = "/og-image.jpg?v=2";
 export const DEFAULT_IMAGE_ALT = "QVFITS: seamless activewear, swim and lounge wear, Kampala";
 
 /** Fixed pages: what each says in a tab, in search and in a shared link. */
